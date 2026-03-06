@@ -1,0 +1,1763 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NarcoTips — Mumbai Police</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f4f6fb;
+  --white: #ffffff;
+  --sidebar-bg: #1a2744;
+  --sidebar-text: #8fa3c8;
+  --sidebar-active: #ffffff;
+  --sidebar-active-bg: rgba(255,255,255,0.12);
+  --primary: #1e56d9;
+  --primary-light: #e8effe;
+  --primary-mid: #3d6fe8;
+  --text: #1a2035;
+  --text-2: #4a5568;
+  --text-3: #8896aa;
+  --border: #e2e8f4;
+  --green: #0d9e6e;
+  --green-bg: #e8faf4;
+  --amber: #d97706;
+  --amber-bg: #fef3cd;
+  --red: #dc2626;
+  --red-bg: #fde8e8;
+  --blue-bg: #e8effe;
+  --shadow: 0 1px 4px rgba(26,39,68,0.08);
+  --shadow-md: 0 4px 16px rgba(26,39,68,0.10);
+  --radius: 10px;
+  --sidebar-w: 230px;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'DM Sans',sans-serif; background:var(--bg); color:var(--text); font-size:14px; }
+input, textarea, select, button { font-family:'DM Sans',sans-serif; }
+
+/* ═══ LAYOUT ═══════════════════════════════════════════ */
+.app { display:flex; height:100vh; overflow:hidden; }
+
+/* ═══ SIDEBAR ══════════════════════════════════════════ */
+.sidebar {
+  width: var(--sidebar-w); background: var(--sidebar-bg);
+  display:flex; flex-direction:column;
+  flex-shrink:0; height:100vh; overflow-y:auto;
+}
+.sb-logo {
+  padding: 20px 20px 16px;
+  border-bottom: 1px solid rgba(255,255,255,0.07);
+}
+.sb-logo-row { display:flex; align-items:center; gap:10px; }
+.sb-emblem {
+  width:36px; height:36px; border-radius:9px;
+  background: linear-gradient(135deg,#3d6fe8,#1a45b8);
+  display:flex; align-items:center; justify-content:center; font-size:17px;
+}
+.sb-title { font-size:17px; font-weight:700; color:#fff; letter-spacing:.3px; }
+.sb-sub { font-size:10px; color:var(--sidebar-text); margin-top:2px; letter-spacing:.5px; }
+
+.sb-section { padding:16px 12px 4px; font-size:10px; font-weight:600; letter-spacing:1.5px; color:rgba(143,163,200,0.6); text-transform:uppercase; }
+.sb-item {
+  display:flex; align-items:center; gap:10px;
+  padding:9px 14px; margin:1px 8px;
+  border-radius:8px; cursor:pointer;
+  color:var(--sidebar-text); font-size:13.5px; font-weight:500;
+  transition:all .18s; position:relative;
+}
+.sb-item:hover { background:rgba(255,255,255,0.07); color:#c8d6f0; }
+.sb-item.active { background:var(--sidebar-active-bg); color:var(--sidebar-active); }
+.sb-item .sb-icon { font-size:15px; width:20px; text-align:center; flex-shrink:0; }
+.sb-badge {
+  margin-left:auto; background:#dc2626; color:#fff;
+  font-size:10px; font-weight:700; padding:1px 7px; border-radius:10px; min-width:20px; text-align:center;
+}
+.sb-badge.g { background:var(--green); }
+.sb-badge.a { background:var(--amber); }
+.sb-gap { flex:1; }
+.sb-user {
+  padding:14px 16px; border-top:1px solid rgba(255,255,255,0.07);
+  display:flex; align-items:center; gap:10px;
+}
+.sb-avatar {
+  width:32px; height:32px; border-radius:50%;
+  background: linear-gradient(135deg,#3d6fe8,#6b46c1);
+  display:flex; align-items:center; justify-content:center;
+  font-size:13px; font-weight:700; color:#fff; flex-shrink:0;
+}
+.sb-uname { font-size:12.5px; color:#c8d6f0; font-weight:500; }
+.sb-urole { font-size:10px; color:var(--sidebar-text); }
+.sb-status { display:flex; align-items:center; gap:4px; margin-top:1px; }
+.sb-dot { width:6px; height:6px; border-radius:50%; background:#22c55e; }
+
+/* ═══ MAIN ══════════════════════════════════════════════ */
+.main-area { flex:1; display:flex; flex-direction:column; overflow:hidden; }
+.topbar {
+  background:var(--white); border-bottom:1px solid var(--border);
+  padding:0 24px; height:54px;
+  display:flex; align-items:center; justify-content:space-between;
+  flex-shrink:0;
+}
+.tb-left { display:flex; align-items:center; gap:8px; }
+.tb-breadcrumb { font-size:12px; color:var(--text-3); }
+.tb-page { font-size:15px; font-weight:600; color:var(--text); }
+.tb-right { display:flex; align-items:center; gap:12px; }
+.tb-chip {
+  display:flex; align-items:center; gap:5px;
+  background:var(--green-bg); color:var(--green);
+  font-size:11px; font-weight:600; padding:4px 10px; border-radius:20px;
+}
+.tb-chip-dot { width:6px; height:6px; border-radius:50%; background:var(--green); animation:pulse 2s infinite; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+.tb-bell { position:relative; cursor:pointer; }
+.tb-bell-icon { font-size:18px; color:var(--text-3); }
+.tb-bell-badge {
+  position:absolute; top:-2px; right:-2px;
+  width:14px; height:14px; background:var(--red); border-radius:50%;
+  font-size:8px; font-weight:700; color:#fff;
+  display:flex; align-items:center; justify-content:center;
+}
+
+.page-content { flex:1; overflow-y:auto; padding:24px; }
+
+/* ═══ PAGES ═════════════════════════════════════════════ */
+.page { display:none; }
+.page.active { display:block; }
+
+/* ═══ COMPONENTS ════════════════════════════════════════ */
+.page-header { display:flex; align-items:flex-start; justify-content:space-between; margin-bottom:22px; }
+.page-title { font-size:22px; font-weight:700; color:var(--text); }
+.page-desc { font-size:13px; color:var(--text-3); margin-top:3px; }
+
+.btn {
+  display:inline-flex; align-items:center; gap:6px;
+  padding:8px 18px; border-radius:8px; font-size:13.5px;
+  font-weight:600; cursor:pointer; border:none; transition:all .18s;
+}
+.btn-primary { background:var(--primary); color:#fff; }
+.btn-primary:hover { background:var(--primary-mid); }
+.btn-white { background:var(--white); color:var(--text); border:1.5px solid var(--border); }
+.btn-white:hover { border-color:var(--primary); color:var(--primary); }
+.btn-green { background:var(--green); color:#fff; }
+.btn-green:hover { background:#0b8860; }
+.btn-amber { background:var(--amber); color:#fff; }
+.btn-amber:hover { background:#b45309; }
+.btn-red { background:var(--red); color:#fff; }
+.btn-red:hover { background:#b91c1c; }
+.btn-sm { padding:5px 12px; font-size:12px; }
+
+.card { background:var(--white); border:1px solid var(--border); border-radius:var(--radius); box-shadow:var(--shadow); }
+.card-header { padding:16px 20px; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; }
+.card-title { font-size:14px; font-weight:600; color:var(--text); }
+.card-body { padding:20px; }
+
+/* KPI */
+.kpi-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-bottom:22px; }
+.kpi { background:var(--white); border:1px solid var(--border); border-radius:var(--radius); padding:18px 20px; box-shadow:var(--shadow); position:relative; overflow:hidden; }
+.kpi::after { content:''; position:absolute; top:0; left:0; right:0; height:3px; }
+.kpi.blue::after { background:var(--primary); }
+.kpi.green::after { background:var(--green); }
+.kpi.amber::after { background:var(--amber); }
+.kpi.red::after { background:var(--red); }
+.kpi-label { font-size:11px; font-weight:600; color:var(--text-3); text-transform:uppercase; letter-spacing:.8px; margin-bottom:8px; }
+.kpi-value { font-size:30px; font-weight:700; line-height:1; }
+.kpi.blue .kpi-value { color:var(--primary); }
+.kpi.green .kpi-value { color:var(--green); }
+.kpi.amber .kpi-value { color:var(--amber); }
+.kpi.red .kpi-value { color:var(--red); }
+.kpi-sub { font-size:11.5px; color:var(--text-3); margin-top:5px; }
+.kpi-icon { position:absolute; right:16px; top:50%; transform:translateY(-50%); font-size:28px; opacity:.12; }
+
+/* TABLE */
+.table-wrap { overflow-x:auto; }
+table { width:100%; border-collapse:collapse; }
+th {
+  text-align:left; padding:10px 16px;
+  font-size:11px; font-weight:600; color:var(--text-3);
+  text-transform:uppercase; letter-spacing:.8px;
+  background:#f8fafd; border-bottom:1px solid var(--border);
+}
+td { padding:13px 16px; border-bottom:1px solid #f0f4fc; vertical-align:middle; }
+tr:last-child td { border-bottom:none; }
+tr:hover td { background:#f8fafd; }
+.td-id { font-family:'DM Mono',monospace; font-size:12px; color:var(--primary); font-weight:500; }
+.td-sm { font-size:12.5px; color:var(--text-2); }
+.td-muted { font-size:12px; color:var(--text-3); }
+
+/* BADGES */
+.badge { display:inline-flex; align-items:center; gap:4px; padding:3px 10px; border-radius:5px; font-size:11.5px; font-weight:600; }
+.badge-high { background:var(--red-bg); color:var(--red); }
+.badge-med { background:var(--amber-bg); color:var(--amber); }
+.badge-low { background:var(--green-bg); color:var(--green); }
+
+.status { display:inline-flex; align-items:center; gap:5px; padding:4px 10px; border-radius:20px; font-size:11.5px; font-weight:500; }
+.status-dot { width:6px; height:6px; border-radius:50%; flex-shrink:0; }
+.st-new { background:#e8effe; color:var(--primary); }
+.st-new .status-dot { background:var(--primary); }
+.st-verify { background:var(--amber-bg); color:var(--amber); }
+.st-verify .status-dot { background:var(--amber); animation:pulse 1.5s infinite; }
+.st-action { background:var(--green-bg); color:var(--green); }
+.st-action .status-dot { background:var(--green); }
+.st-closed { background:#f1f5f9; color:#94a3b8; }
+.st-closed .status-dot { background:#94a3b8; }
+
+/* TABS */
+.tabs { display:flex; gap:4px; background:#f0f4fc; padding:4px; border-radius:9px; }
+.tab { padding:6px 16px; border-radius:7px; font-size:13px; font-weight:500; cursor:pointer; color:var(--text-3); transition:all .18s; border:none; background:transparent; }
+.tab.active { background:var(--white); color:var(--text); box-shadow:0 1px 4px rgba(0,0,0,0.08); }
+.tab:hover:not(.active) { color:var(--text-2); }
+
+/* FORM */
+.form-row { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:16px; }
+.form-row.full { grid-template-columns:1fr; }
+.form-group { display:flex; flex-direction:column; gap:5px; }
+.form-label { font-size:12px; font-weight:600; color:var(--text-2); }
+.form-input, .form-select, .form-textarea {
+  padding:9px 12px; border:1.5px solid var(--border);
+  border-radius:8px; font-size:13.5px; color:var(--text);
+  background:var(--white); outline:none; transition:border-color .18s;
+}
+.form-input:focus, .form-select:focus, .form-textarea:focus { border-color:var(--primary); }
+.form-textarea { resize:vertical; min-height:80px; }
+.form-hint { font-size:11px; color:var(--text-3); }
+
+/* MODAL */
+.modal-bg {
+  display:none; position:fixed; inset:0; z-index:300;
+  background:rgba(15,25,50,0.45); backdrop-filter:blur(3px);
+  align-items:center; justify-content:center;
+}
+.modal-bg.open { display:flex; }
+.modal {
+  background:var(--white); border-radius:14px;
+  width:580px; max-height:88vh; overflow-y:auto;
+  box-shadow:0 20px 60px rgba(0,0,0,0.18);
+  animation:modalIn .22s ease;
+}
+@keyframes modalIn { from{transform:translateY(18px);opacity:0} to{transform:translateY(0);opacity:1} }
+.modal-head { padding:18px 22px; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; }
+.modal-title { font-size:16px; font-weight:700; }
+.modal-close { background:none; border:none; font-size:20px; color:var(--text-3); cursor:pointer; line-height:1; padding:2px 6px; border-radius:5px; transition:all .15s; }
+.modal-close:hover { background:var(--red-bg); color:var(--red); }
+.modal-body { padding:22px; }
+.modal-foot { padding:14px 22px; border-top:1px solid var(--border); display:flex; align-items:center; justify-content:flex-end; gap:10px; }
+
+/* ANON SHIELD */
+.anon-shield {
+  display:inline-flex; align-items:center; gap:7px;
+  background:#e8faf4; border:1px solid #a7f3d0;
+  color:var(--green); padding:7px 14px; border-radius:8px;
+  font-size:13px; font-weight:600;
+}
+
+/* TIMELINE */
+.timeline { position:relative; padding-left:28px; }
+.timeline::before { content:''; position:absolute; left:9px; top:0; bottom:0; width:2px; background:var(--border); }
+.tl-item { position:relative; margin-bottom:18px; }
+.tl-dot { position:absolute; left:-23px; top:3px; width:14px; height:14px; border-radius:50%; border:2px solid var(--border); background:var(--white); }
+.tl-dot.done { background:var(--green); border-color:var(--green); }
+.tl-dot.active { background:var(--primary); border-color:var(--primary); }
+.tl-dot.pending { background:var(--white); border-color:#cbd5e1; }
+.tl-title { font-size:13px; font-weight:600; color:var(--text); }
+.tl-desc { font-size:12px; color:var(--text-3); margin-top:2px; }
+.tl-time { font-size:11px; color:var(--text-3); }
+
+/* DETAIL GRID */
+.detail-grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+.dg-item {}
+.dg-label { font-size:11px; color:var(--text-3); font-weight:600; text-transform:uppercase; letter-spacing:.5px; margin-bottom:3px; }
+.dg-value { font-size:13.5px; color:var(--text); font-weight:500; }
+
+/* WHATSAPP */
+.wa-phone {
+  max-width:340px; margin:0 auto;
+  background:#e5ddd5;
+  border-radius:20px; overflow:hidden;
+  box-shadow:0 8px 32px rgba(0,0,0,0.12);
+  border:6px solid #2a2a2a;
+}
+.wa-header {
+  background:#075e54; padding:10px 14px;
+  display:flex; align-items:center; gap:10px;
+}
+.wa-ava { width:36px; height:36px; border-radius:50%; background:#128c7e; display:flex; align-items:center; justify-content:center; font-size:16px; }
+.wa-cname { font-size:14px; font-weight:700; color:#fff; }
+.wa-csub { font-size:10px; color:rgba(255,255,255,0.65); }
+.wa-live { margin-left:auto; background:#25d366; color:#fff; font-size:10px; font-weight:700; padding:2px 8px; border-radius:10px; }
+.wa-chat {
+  background-color:#e5ddd5;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60'%3E%3Crect fill='%23e5ddd5' width='60' height='60'/%3E%3Ccircle cx='30' cy='30' r='28' fill='none' stroke='%23d4c8bc' stroke-width='.5'/%3E%3C/svg%3E");
+  padding:10px 8px; min-height:300px;
+}
+.wa-day { text-align:center; font-size:11px; color:#667781; margin:8px 0; }
+.wa-msg { margin-bottom:6px; max-width:85%; }
+.wa-msg.in { background:#fff; border-radius:8px 8px 8px 0; padding:7px 10px; font-size:13px; color:#111; }
+.wa-msg.out { background:#d9fdd3; border-radius:8px 8px 0 8px; padding:7px 10px; font-size:13px; color:#111; margin-left:auto; }
+.wa-anon { font-size:10px; font-weight:700; color:#075e54; margin-bottom:2px; }
+.wa-time { font-size:10px; color:#8696a0; text-align:right; margin-top:2px; }
+.wa-input-row { background:#f0f2f5; padding:8px 10px; display:flex; align-items:center; gap:8px; }
+.wa-inp { flex:1; background:#fff; border:none; border-radius:20px; padding:8px 12px; font-size:13px; outline:none; }
+.wa-send { background:#25d366; border:none; width:36px; height:36px; border-radius:50%; color:#fff; font-size:14px; cursor:pointer; }
+
+/* OPTIONS BUTTONS in chat */
+.wa-opts { margin-top:6px; }
+.wa-opt { background:#25d366; color:#fff; border:none; border-radius:8px; padding:6px 14px; font-size:12px; font-weight:600; cursor:pointer; margin:3px 3px 0 0; transition:all .15s; }
+.wa-opt:hover { background:#1da851; }
+
+/* REWARD PROGRESS */
+.rp-steps { display:flex; align-items:center; gap:0; margin-top:12px; }
+.rp-step { flex:1; text-align:center; position:relative; }
+.rp-step:not(:last-child)::after { content:''; position:absolute; top:14px; left:50%; width:100%; height:2px; background:var(--border); z-index:0; }
+.rp-step.done:not(:last-child)::after { background:var(--green); }
+.rp-circle { width:28px; height:28px; border-radius:50%; margin:0 auto; display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:700; position:relative; z-index:1; border:2px solid; }
+.rp-step.done .rp-circle { background:var(--green); border-color:var(--green); color:#fff; }
+.rp-step.curr .rp-circle { background:var(--primary); border-color:var(--primary); color:#fff; }
+.rp-step.pend .rp-circle { background:#fff; border-color:var(--border); color:var(--text-3); }
+.rp-label { font-size:10px; color:var(--text-3); margin-top:5px; }
+.rp-step.done .rp-label { color:var(--green); font-weight:600; }
+.rp-step.curr .rp-label { color:var(--primary); font-weight:600; }
+
+/* OPERATIONS */
+.ops-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+.op-card {
+  background:var(--white); border:1px solid var(--border);
+  border-radius:var(--radius); padding:16px 18px;
+  box-shadow:var(--shadow); cursor:pointer; transition:all .2s;
+}
+.op-card:hover { box-shadow:var(--shadow-md); border-color:var(--primary); }
+.op-card-head { display:flex; align-items:flex-start; justify-content:space-between; margin-bottom:10px; }
+.op-title { font-size:14px; font-weight:700; }
+.op-loc { font-size:12px; color:var(--text-3); margin-top:2px; }
+.op-meta { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
+.op-tag { background:var(--bg); border:1px solid var(--border); color:var(--text-2); font-size:11px; padding:2px 8px; border-radius:4px; }
+.op-officers { display:flex; align-items:center; gap:6px; margin-top:10px; border-top:1px solid var(--border); padding-top:10px; }
+.op-ava { width:24px; height:24px; border-radius:50%; font-size:11px; font-weight:700; color:#fff; display:flex; align-items:center; justify-content:center; }
+
+/* HEATMAP placeholder */
+.heatmap-placeholder {
+  background:linear-gradient(135deg,#e8effe 0%,#f0f8ff 100%);
+  border:2px dashed #c7d7f5; border-radius:var(--radius);
+  height:320px; display:flex; align-items:center; justify-content:center;
+  flex-direction:column; gap:8px; color:var(--text-3);
+}
+
+/* TOAST */
+.toast {
+  position:fixed; bottom:24px; right:24px; z-index:999;
+  background:var(--text); color:#fff;
+  padding:12px 20px; border-radius:10px;
+  font-size:13.5px; font-weight:500;
+  box-shadow:0 4px 20px rgba(0,0,0,0.25);
+  transform:translateY(80px); opacity:0;
+  transition:all .3s; pointer-events:none;
+}
+.toast.show { transform:translateY(0); opacity:1; }
+
+/* NOTIFICATION PANEL */
+.notif-panel {
+  display:none; position:fixed; top:54px; right:16px; z-index:200;
+  width:320px; background:var(--white); border:1px solid var(--border);
+  border-radius:12px; box-shadow:var(--shadow-md); overflow:hidden;
+}
+.notif-panel.open { display:block; }
+.notif-head { padding:14px 16px; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; }
+.notif-title { font-size:13.5px; font-weight:700; }
+.notif-clear { font-size:12px; color:var(--primary); cursor:pointer; }
+.notif-item { padding:12px 16px; border-bottom:1px solid #f0f4fc; cursor:pointer; transition:background .15s; }
+.notif-item:hover { background:var(--bg); }
+.notif-item:last-child { border-bottom:none; }
+.ni-dot { width:8px; height:8px; border-radius:50%; flex-shrink:0; }
+.ni-title { font-size:13px; font-weight:600; }
+.ni-desc { font-size:12px; color:var(--text-3); margin-top:1px; }
+.ni-time { font-size:11px; color:var(--text-3); margin-top:3px; }
+
+/* VERIFY FLOW STEPPER */
+.stepper { display:flex; align-items:center; gap:0; margin-bottom:24px; }
+.step-item { flex:1; position:relative; }
+.step-item:not(:last-child)::after { content:''; position:absolute; top:14px; left:calc(50% + 14px); right:0; height:2px; background:var(--border); }
+.step-item.done:not(:last-child)::after { background:var(--green); }
+.step-item.active-step:not(:last-child)::after { background:var(--border); }
+.step-circle { width:28px; height:28px; border-radius:50%; margin:0 auto; display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:700; position:relative; z-index:1; border:2px solid var(--border); background:var(--white); color:var(--text-3); }
+.step-item.done .step-circle { background:var(--green); border-color:var(--green); color:#fff; }
+.step-item.active-step .step-circle { background:var(--primary); border-color:var(--primary); color:#fff; }
+.step-label { font-size:10.5px; color:var(--text-3); text-align:center; margin-top:5px; font-weight:500; }
+.step-item.done .step-label { color:var(--green); }
+.step-item.active-step .step-label { color:var(--primary); font-weight:600; }
+
+/* REWARD TABLE */
+.rwd-avatar { width:30px; height:30px; border-radius:50%; font-size:12px; font-weight:700; color:#fff; display:flex; align-items:center; justify-content:center; }
+
+/* SCROLLBAR */
+::-webkit-scrollbar { width:5px; height:5px; }
+::-webkit-scrollbar-track { background:transparent; }
+::-webkit-scrollbar-thumb { background:#d0d9ea; border-radius:4px; }
+
+/* EMPTY STATE */
+.empty-state { text-align:center; padding:40px 20px; color:var(--text-3); }
+.empty-state .es-icon { font-size:36px; margin-bottom:8px; }
+.empty-state .es-text { font-size:13.5px; }
+
+/* SEARCH */
+.search-bar { display:flex; align-items:center; gap:8px; background:var(--bg); border:1.5px solid var(--border); border-radius:8px; padding:7px 12px; }
+.search-bar input { background:none; border:none; outline:none; font-size:13.5px; color:var(--text); flex:1; }
+.search-icon { color:var(--text-3); font-size:14px; }
+
+/* Highlight row */
+.row-highlight td { background:#fff8e8 !important; }
+
+/* Citizen guide steps */
+.guide-steps { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
+.guide-step { background:var(--white); border:1px solid var(--border); border-radius:var(--radius); padding:18px; text-align:center; }
+.gs-num { width:36px; height:36px; border-radius:50%; background:var(--primary); color:#fff; font-size:15px; font-weight:700; display:flex; align-items:center; justify-content:center; margin:0 auto 10px; }
+.gs-title { font-size:13px; font-weight:700; margin-bottom:4px; }
+.gs-desc { font-size:12px; color:var(--text-3); }
+
+/* Chart bars (pure CSS) */
+.mini-chart { display:flex; align-items:flex-end; gap:4px; height:48px; }
+.mc-bar { flex:1; border-radius:3px 3px 0 0; background:var(--primary-light); min-width:10px; position:relative; }
+.mc-bar.hi { background:var(--primary); }
+
+/* ═══ MOBILE BOTTOM NAV ═══════════════════════════════ */
+.mobile-nav {
+  display:none;
+  position:fixed; bottom:0; left:0; right:0; z-index:150;
+  background:var(--white); border-top:1px solid var(--border);
+  box-shadow:0 -2px 12px rgba(26,39,68,0.10);
+  height:60px;
+  padding:0 4px;
+  align-items:stretch;
+}
+.mn-item {
+  flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center;
+  gap:3px; cursor:pointer; border-radius:10px; margin:4px 2px;
+  color:var(--text-3); font-size:9.5px; font-weight:600; transition:all .18s;
+  position:relative;
+}
+.mn-item.active { color:var(--primary); background:var(--primary-light); }
+.mn-item .mn-icon { font-size:18px; line-height:1; }
+.mn-badge {
+  position:absolute; top:2px; right:6px;
+  background:var(--red); color:#fff; font-size:8px; font-weight:700;
+  width:14px; height:14px; border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+}
+
+/* Sidebar overlay for mobile */
+.sb-overlay {
+  display:none; position:fixed; inset:0; z-index:140;
+  background:rgba(15,25,50,0.5);
+}
+.sb-overlay.open { display:block; }
+
+/* Hamburger */
+.tb-ham {
+  display:none; width:34px; height:34px; border-radius:8px;
+  background:var(--bg); border:1px solid var(--border);
+  align-items:center; justify-content:center; cursor:pointer;
+  font-size:16px; flex-shrink:0;
+}
+
+/* ═══ RESPONSIVE ════════════════════════════════════════ */
+@media (max-width: 900px) {
+  /* Sidebar becomes slide-over drawer */
+  .sidebar {
+    position:fixed; left:-240px; top:0; bottom:0; z-index:145;
+    transition:left .28s cubic-bezier(.4,0,.2,1);
+    box-shadow:none;
+  }
+  .sidebar.open {
+    left:0;
+    box-shadow:4px 0 24px rgba(0,0,0,0.18);
+  }
+  .tb-ham { display:flex; }
+
+  /* Topbar adjustments */
+  .topbar { padding:0 14px; gap:8px; }
+  .tb-breadcrumb { display:none; }
+  .tb-chip span:not(.tb-chip-dot) { display:none; }
+  .tb-chip { padding:4px 8px; }
+
+  /* Page content breathing room */
+  .page-content { padding:16px 14px 80px; }
+
+  /* KPI: 2 cols on tablet */
+  .kpi-grid { grid-template-columns:repeat(2,1fr); gap:10px; }
+
+  /* Dashboard split → stack */
+  #p-dashboard > div[style*="grid-template-columns:1fr 340px"] {
+    display:flex; flex-direction:column; gap:14px;
+  }
+
+  /* Table scrollable */
+  .table-wrap { overflow-x:auto; -webkit-overflow-scrolling:touch; }
+
+  /* Detail grid → single col */
+  .detail-grid { grid-template-columns:1fr; gap:10px; }
+
+  /* Form rows → stack */
+  .form-row { grid-template-columns:1fr; }
+
+  /* Ops grid → single col */
+  .ops-grid { grid-template-columns:1fr; }
+
+  /* Guide steps → 2 cols */
+  .guide-steps { grid-template-columns:repeat(2,1fr); }
+
+  /* Officers grid → 2 cols */
+  #p-officers > div[style*="grid-template-columns:repeat(3"] {
+    display:grid; grid-template-columns:repeat(2,1fr); gap:12px;
+  }
+
+  /* Heatmap → stack */
+  #p-heatmap > div[style*="grid-template-columns:1fr 280px"] {
+    display:flex; flex-direction:column; gap:14px;
+  }
+
+  /* Settings → stack */
+  #p-settings > div[style*="grid-template-columns:1fr 1fr"] {
+    display:flex; flex-direction:column; gap:14px;
+  }
+
+  /* Citizens portal → stack */
+  #p-citizens > div[style*="grid-template-columns:1fr 360px"] {
+    display:flex; flex-direction:column; gap:14px;
+  }
+
+  /* Page headers wrap */
+  .page-header { flex-wrap:wrap; gap:10px; }
+  .page-header > div:last-child { width:100%; }
+
+  /* Verification cards button bar */
+  .card-header { flex-wrap:wrap; gap:8px; }
+  .card-header > div:last-child { flex-wrap:wrap; gap:6px; }
+
+  /* Tabs scrollable on mobile */
+  .tabs { overflow-x:auto; flex-wrap:nowrap; -webkit-overflow-scrolling:touch; }
+  .tabs::-webkit-scrollbar { display:none; }
+
+  /* Mobile bottom nav */
+  .mobile-nav { display:flex; }
+
+  /* Modal full-width on mobile */
+  .modal { width:calc(100vw - 24px) !important; max-height:92vh; margin:0 12px; }
+  .modal-bg { align-items:flex-end; padding-bottom:0; }
+  .modal { border-bottom-left-radius:0; border-bottom-right-radius:0; border-radius:16px 16px 0 0 !important; }
+
+  /* Notif panel full width */
+  .notif-panel { width:calc(100vw - 20px); right:10px; }
+
+  /* Toast bottom offset for nav */
+  .toast { bottom:70px; right:12px; left:12px; text-align:center; }
+
+  /* WA phone max width */
+  .wa-phone { max-width:100%; }
+
+  /* Reward tracker */
+  .rp-steps { overflow-x:auto; padding-bottom:4px; }
+
+  /* Verification cards action buttons stack */
+  #p-verify .card-header { align-items:flex-start; }
+}
+
+@media (max-width: 480px) {
+  /* KPI: 2 cols but smaller */
+  .kpi-grid { grid-template-columns:repeat(2,1fr); gap:8px; }
+  .kpi { padding:14px 14px; }
+  .kpi-value { font-size:24px; }
+  .kpi-icon { font-size:22px; }
+
+  /* Page title smaller */
+  .page-title { font-size:18px; }
+
+  /* Officers → single col */
+  #p-officers > div { display:flex !important; flex-direction:column; }
+
+  /* Guide steps → single col */
+  .guide-steps { grid-template-columns:1fr; }
+
+  /* Tabs font */
+  .tab { font-size:11.5px; padding:5px 10px; white-space:nowrap; }
+
+  /* Table font */
+  td, th { padding:10px 10px; font-size:11.5px; }
+
+  /* Card header */
+  .card-header { padding:12px 14px; }
+  .card-body { padding:14px; }
+
+  /* Buttons in header area */
+  .page-header > div:last-child { display:flex; flex-wrap:wrap; gap:6px; }
+  .page-header .btn { flex:1; justify-content:center; }
+
+  /* Verification card stacked full */
+  #p-verify .card-body > div[style*="grid-template-columns:1fr 1fr 1fr"] {
+    display:flex; flex-direction:column; gap:12px;
+  }
+
+  /* Operations card meta wrap */
+  .op-meta { flex-wrap:wrap; }
+
+  /* Officers card row */
+  .op-officers { flex-wrap:wrap; }
+
+  /* WA chat height reduce */
+  .wa-chat { min-height:240px; }
+
+  /* Tip table: hide some columns on very small */
+  .tips-hide-mobile { display:none; }
+}
+
+@media (max-width: 900px) {
+  .verify-grid { grid-template-columns:1fr 1fr !important; }
+}
+@media (max-width: 480px) {
+  .verify-grid { grid-template-columns:1fr !important; }
+}
+
+/* Smooth page transitions */
+.page { animation:pageIn .2s ease; }
+@keyframes pageIn { from{opacity:0;transform:translateY(6px)} to{opacity:1;transform:translateY(0)} }
+
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- Sidebar overlay for mobile -->
+<div class="sb-overlay" id="sbOverlay" onclick="closeSidebar()"></div>
+
+<!-- ═══════════ SIDEBAR ═══════════ -->
+<div class="sidebar" id="sidebar">
+  <div class="sb-logo">
+    <div class="sb-logo-row">
+      <div class="sb-emblem">🛡️</div>
+      <div>
+        <div class="sb-title">NarcoTips</div>
+        <div class="sb-sub">Mumbai Police Dept.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sb-section">Main</div>
+  <div class="sb-item active" onclick="nav('dashboard',this)"><span class="sb-icon">📊</span> Dashboard</div>
+  <div class="sb-item" onclick="nav('tips',this)"><span class="sb-icon">📨</span> Incoming Tips <span class="sb-badge" id="tipsBadge">7</span></div>
+  <div class="sb-item" onclick="nav('verify',this)"><span class="sb-icon">🔍</span> Verification <span class="sb-badge a" id="vBadge">3</span></div>
+  <div class="sb-item" onclick="nav('operations',this)"><span class="sb-icon">⚡</span> Operations <span class="sb-badge g">2</span></div>
+  <div class="sb-item" onclick="nav('heatmap',this)"><span class="sb-icon">🗺️</span> Heat Map</div>
+
+  <div class="sb-section">Records</div>
+  <div class="sb-item" onclick="nav('rewards',this)"><span class="sb-icon">🏆</span> Rewards <span class="sb-badge g">12</span></div>
+  <div class="sb-item" onclick="nav('citizens',this)"><span class="sb-icon">📱</span> Citizen Portal</div>
+  <div class="sb-item" onclick="nav('closed',this)"><span class="sb-icon">📁</span> Closed Cases</div>
+
+  <div class="sb-section">Admin</div>
+  <div class="sb-item" onclick="nav('officers',this)"><span class="sb-icon">👮</span> Officers</div>
+  <div class="sb-item" onclick="nav('settings',this)"><span class="sb-icon">⚙️</span> Settings</div>
+
+  <div class="sb-gap"></div>
+  <div class="sb-user">
+    <div class="sb-avatar">RK</div>
+    <div>
+      <div class="sb-uname">SI Rajesh Kumar</div>
+      <div class="sb-status"><div class="sb-dot"></div><div class="sb-urole">On Duty · Zone 4</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ MAIN AREA ═══════════ -->
+<div class="main-area">
+  <div class="topbar">
+    <div class="tb-left">
+      <div class="tb-ham" onclick="toggleSidebar()">☰</div>
+      <span class="tb-breadcrumb" id="tbBread">Home /</span>
+      <span class="tb-page" id="tbPage">Dashboard</span>
+    </div>
+    <div class="tb-right">
+      <div class="tb-chip"><div class="tb-chip-dot"></div>WhatsApp Bot Live</div>
+      <div class="tb-bell" onclick="toggleNotif()">
+        <span class="tb-bell-icon">🔔</span>
+        <div class="tb-bell-badge" id="bellBadge">4</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="page-content">
+
+    <!-- ══ PAGE: DASHBOARD ══════════════════════════════ -->
+    <div class="page active" id="p-dashboard">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Intelligence Dashboard</div>
+          <div class="page-desc">Real-time overview · March 2026</div>
+        </div>
+        <div style="display:flex;gap:10px;">
+          <button class="btn btn-white btn-sm">⬇ Export</button>
+          <button class="btn btn-primary btn-sm" onclick="openModal('assignModal')">+ Assign Officer</button>
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi blue">
+          <div class="kpi-label">Total Tips (MTD)</div>
+          <div class="kpi-value">142</div>
+          <div class="kpi-sub">↑ 18 from last month</div>
+          <div class="kpi-icon">📨</div>
+        </div>
+        <div class="kpi amber">
+          <div class="kpi-label">Under Verification</div>
+          <div class="kpi-value">23</div>
+          <div class="kpi-sub">Avg. 2.4 hrs to verify</div>
+          <div class="kpi-icon">🔍</div>
+        </div>
+        <div class="kpi green">
+          <div class="kpi-label">Actions Taken</div>
+          <div class="kpi-value">61</div>
+          <div class="kpi-sub">43% tip-to-arrest rate</div>
+          <div class="kpi-icon">⚡</div>
+        </div>
+        <div class="kpi red">
+          <div class="kpi-label">Rewards Pending</div>
+          <div class="kpi-value">₹84K</div>
+          <div class="kpi-sub">9 reporters eligible</div>
+          <div class="kpi-icon">🏆</div>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 340px;gap:18px;">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Recent Tips</span>
+            <button class="btn btn-white btn-sm" onclick="nav('tips',document.querySelector('.sb-item:nth-child(3)'))">View All →</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>ID</th><th>Date</th><th>Location</th><th>Severity</th><th>Status</th><th>Action</th></tr></thead>
+              <tbody>
+                <tr class="row-highlight">
+                  <td class="td-id">#TIP-1047</td><td class="td-sm">06 Mar 10:14</td>
+                  <td><div class="td-sm">Kurla Market, Gate 3</div><div class="td-muted">Mumbai Central</div></td>
+                  <td><span class="badge badge-high">High</span></td>
+                  <td><span class="status st-verify"><span class="status-dot"></span>Verifying</span></td>
+                  <td><button class="btn btn-primary btn-sm" onclick="openTipModal('TIP-1047')">View</button></td>
+                </tr>
+                <tr>
+                  <td class="td-id">#TIP-1046</td><td class="td-sm">06 Mar 09:42</td>
+                  <td><div class="td-sm">Dharavi Sector 5</div><div class="td-muted">Eastern Zone</div></td>
+                  <td><span class="badge badge-high">High</span></td>
+                  <td><span class="status st-new"><span class="status-dot"></span>New</span></td>
+                  <td><button class="btn btn-white btn-sm" onclick="openTipModal('TIP-1046')">View</button></td>
+                </tr>
+                <tr>
+                  <td class="td-id">#TIP-1045</td><td class="td-sm">05 Mar 22:17</td>
+                  <td><div class="td-sm">Andheri Station Rd</div><div class="td-muted">Western Zone</div></td>
+                  <td><span class="badge badge-med">Medium</span></td>
+                  <td><span class="status st-action"><span class="status-dot"></span>Actioned</span></td>
+                  <td><button class="btn btn-white btn-sm" onclick="openTipModal('TIP-1045')">View</button></td>
+                </tr>
+                <tr>
+                  <td class="td-id">#TIP-1044</td><td class="td-sm">05 Mar 19:05</td>
+                  <td><div class="td-sm">Grant Road Flyover</div><div class="td-muted">South Zone</div></td>
+                  <td><span class="badge badge-med">Medium</span></td>
+                  <td><span class="status st-action"><span class="status-dot"></span>Actioned</span></td>
+                  <td><button class="btn btn-white btn-sm">View</button></td>
+                </tr>
+                <tr>
+                  <td class="td-id">#TIP-1043</td><td class="td-sm">05 Mar 14:30</td>
+                  <td><div class="td-sm">Bandra BKC Road</div><div class="td-muted">Western Zone</div></td>
+                  <td><span class="badge badge-low">Low</span></td>
+                  <td><span class="status st-closed"><span class="status-dot"></span>Closed</span></td>
+                  <td><button class="btn btn-white btn-sm">View</button></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:16px;">
+          <!-- Live Chat Feed -->
+          <div class="card" style="overflow:hidden;">
+            <div class="card-header" style="background:#075e54;border-bottom:none;padding:10px 14px;">
+              <div style="display:flex;align-items:center;gap:8px;">
+                <div style="width:32px;height:32px;border-radius:50%;background:#128c7e;display:flex;align-items:center;justify-content:center;font-size:14px;">🛡️</div>
+                <div><div style="color:#fff;font-size:13px;font-weight:600;">NarcoTips Helpline</div><div style="color:rgba(255,255,255,0.6);font-size:10px;">Anonymous Channel</div></div>
+              </div>
+              <span class="wa-live">LIVE</span>
+            </div>
+            <div style="background:#e5ddd5;padding:10px;min-height:180px;">
+              <div class="wa-day">Today, 06 Mar 2026</div>
+              <div class="wa-msg in">
+                <div class="wa-anon">ANON#7829</div>
+                Namaskar. Drug dealer near Kurla bus stand Gate 3.
+                <div class="wa-time">10:11</div>
+              </div>
+              <div class="wa-msg out" style="max-width:85%;">
+                🔒 Identity protected. Please share more details.
+                <div class="wa-time">10:12 ✓✓</div>
+              </div>
+              <div class="wa-msg in">
+                <div class="wa-anon">ANON#7829</div>
+                9pm–2am. Red Honda Activa. 3–4 people.
+                <div class="wa-time">10:14</div>
+              </div>
+            </div>
+            <div style="background:#f0f2f5;padding:8px 10px;display:flex;gap:6px;">
+              <input style="flex:1;background:#fff;border:none;border-radius:16px;padding:6px 12px;font-size:12px;outline:none;" placeholder="Reply…"/>
+              <button style="background:#25d366;border:none;width:30px;height:30px;border-radius:50%;color:#fff;cursor:pointer;">➤</button>
+            </div>
+          </div>
+          <!-- Reward -->
+          <div style="background:linear-gradient(135deg,#e8faf4,#f0fff8);border:1px solid #a7f3d0;border-radius:var(--radius);padding:16px;">
+            <div style="display:flex;align-items:center;gap:10px;">
+              <div style="font-size:26px;">🏆</div>
+              <div>
+                <div style="font-size:10px;font-weight:700;color:var(--green);letter-spacing:1px;text-transform:uppercase;">Reward Programme</div>
+                <div style="font-size:20px;font-weight:700;color:var(--green);">₹5,000 – ₹50,000</div>
+                <div style="font-size:11px;color:var(--text-3);">Anonymous UPI · Confirmed tips only</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ PAGE: TIPS ════════════════════════════════════ -->
+    <div class="page" id="p-tips">
+      <div class="page-header">
+        <div><div class="page-title">Incoming Tips</div><div class="page-desc">All WhatsApp tip submissions — identities anonymised</div></div>
+        <button class="btn btn-primary btn-sm" onclick="openModal('newTipModal')">+ Log Manual Tip</button>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div style="display:flex;gap:8px;align-items:center;">
+            <div class="tabs" id="tipTabs">
+              <button class="tab active" onclick="filterTips('all',this)">All (18)</button>
+              <button class="tab" onclick="filterTips('new',this)">New (7)</button>
+              <button class="tab" onclick="filterTips('verify',this)">Verifying (3)</button>
+              <button class="tab" onclick="filterTips('action',this)">Actioned (6)</button>
+              <button class="tab" onclick="filterTips('closed',this)">Closed (2)</button>
+            </div>
+          </div>
+          <div class="search-bar" style="width:220px;">
+            <span class="search-icon">🔍</span>
+            <input placeholder="Search tips…" oninput="searchTips(this.value)">
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table id="tipsTable">
+            <thead><tr><th>Tip ID</th><th class="tips-hide-mobile">Reporter</th><th>Date & Time</th><th>Location</th><th class="tips-hide-mobile">Category</th><th>Severity</th><th>Status</th><th class="tips-hide-mobile">Officer</th><th>Actions</th></tr></thead>
+            <tbody id="tipsTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ PAGE: VERIFICATION ════════════════════════════ -->
+    <div class="page" id="p-verify">
+      <div class="page-header">
+        <div><div class="page-title">Verification Queue</div><div class="page-desc">Tips awaiting field intelligence verification</div></div>
+        <div style="display:flex;gap:10px;align-items:center;">
+          <span style="font-size:12px;color:var(--amber);font-weight:600;">⏳ 3 pending verification</span>
+        </div>
+      </div>
+      <div style="display:grid;gap:16px;">
+        <div class="card" id="vCard-1047">
+          <div class="card-header">
+            <div style="display:flex;align-items:center;gap:12px;">
+              <span class="td-id" style="font-size:14px;">#TIP-1047</span>
+              <span class="badge badge-high">High Priority</span>
+              <span class="status st-verify"><span class="status-dot"></span>Under Verification</span>
+            </div>
+            <div style="display:flex;gap:8px;">
+              <button class="btn btn-green btn-sm" onclick="verifyAction('1047','approved')">✓ Approve & Action</button>
+              <button class="btn btn-white btn-sm" onclick="verifyAction('1047','need-more')">Request More Info</button>
+              <button class="btn btn-white btn-sm" style="color:var(--red);border-color:#fca5a5;" onclick="verifyAction('1047','rejected')">✕ Reject</button>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="verify-grid" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px;">
+                <div style="font-size:12px;color:var(--text-3);margin-top:2px;">Near pan wala shop, Mumbai Central</div>
+              </div>
+              <div>
+                <div class="dg-label">Operating Hours</div>
+                <div class="dg-value">9:00 PM – 2:00 AM</div>
+              </div>
+              <div>
+                <div class="dg-label">Reporter Token</div>
+                <div class="anon-shield" style="font-size:12px;padding:5px 10px;">🔒 ANON#7829</div>
+              </div>
+              <div>
+                <div class="dg-label">Suspect Description</div>
+                <div class="dg-value">Red Honda Activa · 3–4 persons</div>
+              </div>
+              <div>
+                <div class="dg-label">Assigned Officer</div>
+                <div class="dg-value">SI Mehta · Kurla Div.</div>
+              </div>
+              <div>
+                <div class="dg-label">Submitted Via</div>
+                <div class="dg-value">WhatsApp Bot · 10:14 AM</div>
+              </div>
+            </div>
+            <div style="margin-top:16px;">
+              <div class="dg-label" style="margin-bottom:6px;">Verification Notes</div>
+              <textarea class="form-textarea" style="width:100%;min-height:70px;" placeholder="Add field verification findings, cross-check notes, surveillance results…" id="vnote-1047"></textarea>
+            </div>
+            <div style="margin-top:10px;display:flex;gap:10px;align-items:center;">
+              <span style="font-size:12px;color:var(--text-3);">Mark as:</span>
+              <select class="form-select" style="width:auto;padding:5px 10px;font-size:12px;" id="vsel-1047">
+                <option>In Progress</option><option>Field Confirmed</option><option>Needs More Info</option><option>False Tip</option>
+              </select>
+              <button class="btn btn-amber btn-sm" onclick="saveVerNote('1047')">💾 Save Notes</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div style="display:flex;align-items:center;gap:12px;">
+              <span class="td-id" style="font-size:14px;">#TIP-1046</span>
+              <span class="badge badge-high">High Priority</span>
+              <span class="status st-new"><span class="status-dot"></span>New — Unassigned</span>
+            </div>
+            <div style="display:flex;gap:8px;">
+              <button class="btn btn-primary btn-sm" onclick="openModal('assignModal')">Assign Officer</button>
+              <button class="btn btn-white btn-sm" style="color:var(--red);border-color:#fca5a5;" onclick="verifyAction('1046','rejected')">✕ Reject</button>
+            </div>
+          </div>
+          <div class="card-body">
+            <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px;">
+              <div><div class="dg-label">Location</div><div class="dg-value">Dharavi Sector 5, Lane 12</div></div>
+              <div><div class="dg-label">Activity</div><div class="dg-value">Daily supply — afternoon shift</div></div>
+              <div><div class="dg-label">Reporter Token</div><div class="anon-shield" style="font-size:12px;padding:5px 10px;">🔒 ANON#5514</div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div style="display:flex;align-items:center;gap:12px;">
+              <span class="td-id" style="font-size:14px;">#TIP-1040</span>
+              <span class="badge badge-med">Medium</span>
+              <span class="status st-verify"><span class="status-dot"></span>Under Verification</span>
+            </div>
+            <div style="display:flex;gap:8px;">
+              <button class="btn btn-green btn-sm" onclick="verifyAction('1040','approved')">✓ Approve</button>
+              <button class="btn btn-white btn-sm" style="color:var(--red);border-color:#fca5a5;" onclick="verifyAction('1040','rejected')">✕ Reject</button>
+            </div>
+          </div>
+          <div class="card-body">
+            <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px;">
+              <div><div class="dg-label">Location</div><div class="dg-value">Sion Hospital Lane 4</div></div>
+              <div><div class="dg-label">Suspect</div><div class="dg-value">Blue Toyota Innova · Weekly</div></div>
+              <div><div class="dg-label">Reporter Token</div><div class="anon-shield" style="font-size:12px;padding:5px 10px;">🔒 ANON#3302</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ PAGE: OPERATIONS ══════════════════════════════ -->
+    <div class="page" id="p-operations">
+      <div class="page-header">
+        <div><div class="page-title">Active Operations</div><div class="page-desc">Ongoing field operations based on verified tips</div></div>
+        <button class="btn btn-primary btn-sm" onclick="openModal('newOpModal')">+ New Operation</button>
+      </div>
+      <div class="ops-grid">
+        <div class="op-card">
+          <div class="op-card-head">
+            <div><div class="op-title">Operation Nightwatch</div><div class="op-loc">📍 Kurla Bus Stand, Gate 3</div></div>
+            <span class="badge badge-high">Active</span>
+          </div>
+          <div style="font-size:12.5px;color:var(--text-2);">Based on #TIP-1047. Surveillance ongoing since 9 PM. Vehicle identified, suspect profiling in progress.</div>
+          <div class="op-meta">
+            <span class="op-tag">🌙 Night Ops</span>
+            <span class="op-tag">📅 06 Mar 2026</span>
+            <span class="op-tag">4 personnel</span>
+          </div>
+          <div class="op-officers">
+            <div class="op-ava" style="background:#1e56d9;">RK</div>
+            <div class="op-ava" style="background:#0d9e6e;">SM</div>
+            <div class="op-ava" style="background:#7c3aed;">VP</div>
+            <div style="font-size:12px;color:var(--text-3);margin-left:4px;">+1 more</div>
+            <button class="btn btn-primary btn-sm" style="margin-left:auto;">Update →</button>
+          </div>
+        </div>
+        <div class="op-card">
+          <div class="op-card-head">
+            <div><div class="op-title">Operation Horizon</div><div class="op-loc">📍 Dharavi Sector 5</div></div>
+            <span class="badge" style="background:#e8effe;color:var(--primary);">Planning</span>
+          </div>
+          <div style="font-size:12.5px;color:var(--text-2);">Based on #TIP-1046. Officer assignment pending. Intelligence gathering phase.</div>
+          <div class="op-meta">
+            <span class="op-tag">🕐 Afternoon Shift</span>
+            <span class="op-tag">📅 07 Mar 2026</span>
+          </div>
+          <div class="op-officers">
+            <div style="font-size:12px;color:var(--text-3);">Awaiting assignment</div>
+            <button class="btn btn-amber btn-sm" style="margin-left:auto;" onclick="openModal('assignModal')">Assign</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:18px;">
+        <div class="card-header"><span class="card-title">Operation Log</span></div>
+        <table>
+          <thead><tr><th>Operation</th><th>Based On</th><th>Date</th><th>Status</th><th>Outcome</th></tr></thead>
+          <tbody>
+            <tr><td class="td-sm" style="font-weight:600;">Op. Nightwatch</td><td class="td-id">#TIP-1047</td><td class="td-muted">06 Mar 2026</td><td><span class="badge badge-high">Active</span></td><td class="td-muted">Surveillance ongoing</td></tr>
+            <tr><td class="td-sm" style="font-weight:600;">Op. Horizon</td><td class="td-id">#TIP-1046</td><td class="td-muted">07 Mar 2026</td><td><span class="badge" style="background:#e8effe;color:var(--primary);">Planning</span></td><td class="td-muted">Pending</td></tr>
+            <tr><td class="td-sm" style="font-weight:600;">Op. Sunrise</td><td class="td-id">#TIP-1042</td><td class="td-muted">04 Mar 2026</td><td><span class="badge badge-low">Completed</span></td><td class="td-sm" style="color:var(--green);">✓ 2 arrests · 1.2kg seized</td></tr>
+            <tr><td class="td-sm" style="font-weight:600;">Op. Falcon</td><td class="td-id">#TIP-1039</td><td class="td-muted">01 Mar 2026</td><td><span class="badge badge-low">Completed</span></td><td class="td-sm" style="color:var(--green);">✓ 1 arrest · vehicle seized</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ══ PAGE: HEAT MAP ════════════════════════════════ -->
+    <div class="page" id="p-heatmap">
+      <div class="page-header">
+        <div><div class="page-title">Crime Heat Map</div><div class="page-desc">Narcotics activity density by zone — March 2026</div></div>
+        <div style="display:flex;gap:10px;">
+          <select class="form-select" style="width:auto;font-size:13px;padding:6px 12px;">
+            <option>Last 30 days</option><option>Last 7 days</option><option>Last 90 days</option>
+          </select>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 280px;gap:18px;">
+        <div class="card">
+          <div class="card-header"><span class="card-title">Mumbai Zones — Narcotics Activity</span></div>
+          <div class="card-body" style="padding:0;">
+            <div style="position:relative;background:#e8f0fe;height:400px;overflow:hidden;border-radius:0 0 10px 10px;">
+              <!-- SVG Map Placeholder -->
+              <svg width="100%" height="100%" viewBox="0 0 600 400">
+                <defs>
+                  <radialGradient id="h1"><stop offset="0%" stop-color="#dc2626" stop-opacity=".7"/><stop offset="100%" stop-color="#dc2626" stop-opacity="0"/></radialGradient>
+                  <radialGradient id="h2"><stop offset="0%" stop-color="#d97706" stop-opacity=".6"/><stop offset="100%" stop-color="#d97706" stop-opacity="0"/></radialGradient>
+                  <radialGradient id="h3"><stop offset="0%" stop-color="#dc2626" stop-opacity=".5"/><stop offset="100%" stop-color="#dc2626" stop-opacity="0"/></radialGradient>
+                  <radialGradient id="h4"><stop offset="0%" stop-color="#d97706" stop-opacity=".4"/><stop offset="100%" stop-color="#d97706" stop-opacity="0"/></radialGradient>
+                  <radialGradient id="h5"><stop offset="0%" stop-color="#0d9e6e" stop-opacity=".4"/><stop offset="100%" stop-color="#0d9e6e" stop-opacity="0"/></radialGradient>
+                </defs>
+                <!-- Base map outline -->
+                <rect width="600" height="400" fill="#d6e4f7"/>
+                <path d="M 120 50 L 180 40 L 260 60 L 300 100 L 340 80 L 400 100 L 450 150 L 480 200 L 460 260 L 420 300 L 380 340 L 320 370 L 260 360 L 200 330 L 160 280 L 130 220 L 100 160 Z" fill="#c8d8f0" stroke="#a8c0e8" stroke-width="2"/>
+                <!-- Zone labels -->
+                <text x="220" y="120" fill="#4a5568" font-size="11" font-family="DM Sans">Northern Zone</text>
+                <text x="310" y="200" fill="#4a5568" font-size="11" font-family="DM Sans">Central Zone</text>
+                <text x="200" y="270" fill="#4a5568" font-size="11" font-family="DM Sans">Western Zone</text>
+                <text x="340" y="290" fill="#4a5568" font-size="11" font-family="DM Sans">Eastern Zone</text>
+                <text x="240" y="340" fill="#4a5568" font-size="11" font-family="DM Sans">Southern Zone</text>
+                <!-- Heatmap circles -->
+                <circle cx="310" cy="190" r="70" fill="url(#h1)"/>
+                <circle cx="340" cy="275" r="55" fill="url(#h3)"/>
+                <circle cx="195" cy="255" r="45" fill="url(#h2)"/>
+                <circle cx="250" cy="145" r="40" fill="url(#h4)"/>
+                <circle cx="270" cy="330" r="35" fill="url(#h5)"/>
+                <!-- Hotspot pins -->
+                <circle cx="310" cy="190" r="8" fill="#dc2626" stroke="#fff" stroke-width="2"/>
+                <text x="322" y="194" fill="#dc2626" font-size="10" font-family="DM Sans" font-weight="bold">Kurla (32)</text>
+                <circle cx="340" cy="275" r="7" fill="#dc2626" stroke="#fff" stroke-width="2"/>
+                <text x="352" y="279" fill="#dc2626" font-size="10" font-family="DM Sans" font-weight="bold">Dharavi (28)</text>
+                <circle cx="195" cy="255" r="6" fill="#d97706" stroke="#fff" stroke-width="2"/>
+                <text x="206" y="259" fill="#d97706" font-size="10" font-family="DM Sans" font-weight="bold">Andheri (18)</text>
+                <circle cx="260" cy="140" r="5" fill="#d97706" stroke="#fff" stroke-width="2"/>
+                <text x="271" y="144" fill="#d97706" font-size="10" font-family="DM Sans" font-weight="bold">Grant Rd (12)</text>
+                <circle cx="280" cy="328" r="5" fill="#0d9e6e" stroke="#fff" stroke-width="2"/>
+                <text x="290" y="332" fill="#0d9e6e" font-size="10" font-family="DM Sans" font-weight="bold">Bandra (6)</text>
+              </svg>
+            </div>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:14px;">
+          <div class="card">
+            <div class="card-header"><span class="card-title">Zone Rankings</span></div>
+            <div class="card-body" style="padding:14px 16px;">
+              <div style="display:flex;flex-direction:column;gap:10px;">
+                <div><div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:4px;"><span style="font-weight:600;">Kurla</span><span style="color:var(--red);">32 tips</span></div><div style="background:#f0f4fc;border-radius:4px;height:6px;"><div style="background:var(--red);height:6px;border-radius:4px;width:90%;"></div></div></div>
+                <div><div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:4px;"><span style="font-weight:600;">Dharavi</span><span style="color:var(--red);">28 tips</span></div><div style="background:#f0f4fc;border-radius:4px;height:6px;"><div style="background:var(--red);height:6px;border-radius:4px;width:78%;"></div></div></div>
+                <div><div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:4px;"><span style="font-weight:600;">Andheri</span><span style="color:var(--amber);">18 tips</span></div><div style="background:#f0f4fc;border-radius:4px;height:6px;"><div style="background:var(--amber);height:6px;border-radius:4px;width:50%;"></div></div></div>
+                <div><div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:4px;"><span style="font-weight:600;">Grant Road</span><span style="color:var(--amber);">12 tips</span></div><div style="background:#f0f4fc;border-radius:4px;height:6px;"><div style="background:var(--amber);height:6px;border-radius:4px;width:34%;"></div></div></div>
+                <div><div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:4px;"><span style="font-weight:600;">Bandra</span><span style="color:var(--green);">6 tips</span></div><div style="background:#f0f4fc;border-radius:4px;height:6px;"><div style="background:var(--green);height:6px;border-radius:4px;width:17%;"></div></div></div>
+              </div>
+            </div>
+          </div>
+          <div style="background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;">
+            <div style="font-size:12px;font-weight:600;color:var(--text-3);text-transform:uppercase;letter-spacing:.8px;margin-bottom:10px;">Legend</div>
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              <div style="display:flex;align-items:center;gap:8px;"><div style="width:12px;height:12px;border-radius:50%;background:var(--red);"></div><span style="font-size:12.5px;">High Activity (&gt;20 tips)</span></div>
+              <div style="display:flex;align-items:center;gap:8px;"><div style="width:12px;height:12px;border-radius:50%;background:var(--amber);"></div><span style="font-size:12.5px;">Medium Activity (10–20)</span></div>
+              <div style="display:flex;align-items:center;gap:8px;"><div style="width:12px;height:12px;border-radius:50%;background:var(--green);"></div><span style="font-size:12.5px;">Low Activity (&lt;10 tips)</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ PAGE: REWARDS ════════════════════════════════ -->
+    <div class="page" id="p-rewards">
+      <div class="page-header">
+        <div><div class="page-title">Rewards Programme</div><div class="page-desc">Anonymous reward disbursement for confirmed tips</div></div>
+        <button class="btn btn-primary btn-sm" onclick="openModal('disbModal')">+ Disburse Reward</button>
+      </div>
+      <div class="kpi-grid" style="grid-template-columns:repeat(3,1fr);">
+        <div class="kpi green"><div class="kpi-label">Total Disbursed (YTD)</div><div class="kpi-value">₹3.8L</div><div class="kpi-sub">Across 42 reporters</div></div>
+        <div class="kpi amber"><div class="kpi-label">Pending Disbursal</div><div class="kpi-value">₹84K</div><div class="kpi-sub">9 eligible reporters</div></div>
+        <div class="kpi blue"><div class="kpi-label">Avg. Reward / Tip</div><div class="kpi-value">₹9,048</div><div class="kpi-sub">Confirmed tips only</div></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">Reward Log</span><span style="font-size:12px;color:var(--text-3);">All identities anonymised</span></div>
+        <table>
+          <thead><tr><th>Ref. Tip</th><th>Reporter Token</th><th>Amount</th><th>Method</th><th>Status</th><th>Date</th><th>Action</th></tr></thead>
+          <tbody>
+            <tr><td class="td-id">#TIP-1042</td><td><span class="anon-shield" style="font-size:11px;padding:3px 8px;">🔒 ANON#4421</span></td><td style="font-size:13px;font-weight:700;color:var(--green);">₹10,000</td><td class="td-muted">UPI Token</td><td><span class="status st-action"><span class="status-dot"></span>Disbursed</span></td><td class="td-muted">04 Mar 2026</td><td><button class="btn btn-white btn-sm">Receipt</button></td></tr>
+            <tr><td class="td-id">#TIP-1039</td><td><span class="anon-shield" style="font-size:11px;padding:3px 8px;">🔒 ANON#2287</span></td><td style="font-size:13px;font-weight:700;color:var(--green);">₹15,000</td><td class="td-muted">UPI Token</td><td><span class="status st-action"><span class="status-dot"></span>Disbursed</span></td><td class="td-muted">01 Mar 2026</td><td><button class="btn btn-white btn-sm">Receipt</button></td></tr>
+            <tr class="row-highlight"><td class="td-id">#TIP-1047</td><td><span class="anon-shield" style="font-size:11px;padding:3px 8px;">🔒 ANON#7829</span></td><td style="font-size:13px;font-weight:700;color:var(--amber);">₹10,000</td><td class="td-muted">UPI Token</td><td><span class="status st-verify"><span class="status-dot"></span>Pending Confirm.</span></td><td class="td-muted">—</td><td><button class="btn btn-amber btn-sm" onclick="openModal('disbModal')">Disburse</button></td></tr>
+            <tr class="row-highlight"><td class="td-id">#TIP-1046</td><td><span class="anon-shield" style="font-size:11px;padding:3px 8px;">🔒 ANON#5514</span></td><td style="font-size:13px;font-weight:700;color:var(--amber);">₹8,000</td><td class="td-muted">UPI Token</td><td><span class="status st-new"><span class="status-dot"></span>Awaiting Action</span></td><td class="td-muted">—</td><td><button class="btn btn-white btn-sm" style="color:var(--text-3);">Hold</button></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ══ PAGE: CITIZEN PORTAL ══════════════════════════ -->
+    <div class="page" id="p-citizens">
+      <div class="page-header">
+        <div><div class="page-title">Citizen Portal Preview</div><div class="page-desc">What citizens experience when reporting via WhatsApp</div></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 360px;gap:24px;align-items:start;">
+        <div style="display:flex;flex-direction:column;gap:16px;">
+          <div class="card">
+            <div class="card-header"><span class="card-title">How to Report — Step by Step</span></div>
+            <div class="card-body">
+              <div class="guide-steps">
+                <div class="guide-step"><div class="gs-num">1</div><div class="gs-title">Save the Number</div><div class="gs-desc">Save Mumbai Police NarcoTips number and open WhatsApp chat</div></div>
+                <div class="guide-step"><div class="gs-num">2</div><div class="gs-title">Type "REPORT"</div><div class="gs-desc">The bot activates automatically and guides you step by step</div></div>
+                <div class="guide-step"><div class="gs-num">3</div><div class="gs-title">Share Details</div><div class="gs-desc">Location, timing, suspect description — as much as you know</div></div>
+                <div class="guide-step"><div class="gs-num">4</div><div class="gs-title">Get Reference ID</div><div class="gs-desc">You receive a tip ID — use it to track status anytime</div></div>
+                <div class="guide-step"><div class="gs-num">5</div><div class="gs-title">Police Verifies</div><div class="gs-desc">Our team verifies and takes action within 24–48 hours</div></div>
+                <div class="guide-step"><div class="gs-num" style="background:var(--green);">🏆</div><div class="gs-title">Receive Reward</div><div class="gs-desc">₹5K–₹50K sent anonymously to your UPI if tip is confirmed</div></div>
+              </div>
+            </div>
+          </div>
+          <div style="background:linear-gradient(135deg,#e8faf4,#f0fff8);border:1px solid #a7f3d0;border-radius:var(--radius);padding:18px 22px;display:flex;align-items:flex-start;gap:14px;">
+            <div style="font-size:28px;">🔒</div>
+            <div>
+              <div style="font-size:14px;font-weight:700;color:var(--green);margin-bottom:4px;">100% Anonymity Guaranteed</div>
+              <div style="font-size:13px;color:var(--text-2);line-height:1.6;">Your phone number is masked the moment you message us. No officer ever sees your real identity. All rewards are paid to an anonymous UPI token — your bank account is never linked to the tip. Your personal information is protected under Section 29 of NDPS Act.</div>
+            </div>
+          </div>
+          <!-- Citizen tip tracker -->
+          <div class="card">
+            <div class="card-header"><span class="card-title">Citizen Tip Tracker (Self-Service)</span></div>
+            <div class="card-body">
+              <div style="display:flex;gap:10px;margin-bottom:16px;">
+                <input class="form-input" style="flex:1;" placeholder="Enter your Tip Reference ID (e.g. TIP-1047)" id="trackInput">
+                <button class="btn btn-primary" onclick="trackTip()">Track</button>
+              </div>
+              <div id="trackResult" style="display:none;">
+                <div style="background:var(--bg);border-radius:8px;padding:16px;">
+                  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+                    <div style="font-size:13.5px;font-weight:700;">Tip #TIP-1047</div>
+                    <span class="status st-verify"><span class="status-dot"></span>Under Verification</span>
+                  </div>
+                  <div class="rp-steps">
+                    <div class="rp-step done"><div class="rp-circle">✓</div><div class="rp-label">Submitted</div></div>
+                    <div class="rp-step curr"><div class="rp-circle">2</div><div class="rp-label">Verifying</div></div>
+                    <div class="rp-step pend"><div class="rp-circle">3</div><div class="rp-label">Approved</div></div>
+                    <div class="rp-step pend"><div class="rp-circle">4</div><div class="rp-label">Actioned</div></div>
+                    <div class="rp-step pend"><div class="rp-circle">🏆</div><div class="rp-label">Rewarded</div></div>
+                  </div>
+                  <div style="margin-top:12px;font-size:12px;color:var(--text-3);">Estimated reward: <strong style="color:var(--green);">₹8,000 – ₹10,000</strong> · Identity remains protected</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- Phone preview -->
+        <div>
+          <div style="font-size:12px;color:var(--text-3);text-align:center;margin-bottom:10px;font-weight:500;">LIVE BOT CONVERSATION</div>
+          <div class="wa-phone">
+            <div class="wa-header">
+              <div class="wa-ava">🛡️</div>
+              <div style="flex:1"><div class="wa-cname">NarcoTips Helpline</div><div class="wa-csub">🔒 Fully Anonymous · Govt. Verified</div></div>
+              <span class="wa-live">LIVE</span>
+            </div>
+            <div class="wa-chat" id="waChat" style="min-height:360px;padding:10px;">
+              <div class="wa-day">Today · Anonymous</div>
+              <div class="wa-msg in">
+                🙏 <strong>Welcome to NarcoTips</strong> — Mumbai Police anonymous narcotics reporting line.<br><br>
+                Your identity is <strong>fully protected</strong>. Choose:
+                <div class="wa-time">Just now</div>
+              </div>
+              <div class="wa-opts">
+                <button class="wa-opt" onclick="waSend('1')">1️⃣ Report activity</button>
+                <button class="wa-opt" onclick="waSend('2')">2️⃣ Track my report</button>
+                <button class="wa-opt" onclick="waSend('3')">3️⃣ Reward info</button>
+              </div>
+            </div>
+            <div class="wa-input-row">
+              <input class="wa-inp" id="waInput" placeholder="Type a message…" onkeydown="if(event.key==='Enter')waSendInput()">
+              <button class="wa-send" onclick="waSendInput()">➤</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ PAGE: CLOSED CASES ════════════════════════════ -->
+    <div class="page" id="p-closed">
+      <div class="page-header"><div><div class="page-title">Closed Cases</div><div class="page-desc">Resolved tips — rejected, false, or fully actioned</div></div></div>
+      <div class="card">
+        <div class="card-header">
+          <div class="tabs"><button class="tab active">All</button><button class="tab">Actioned & Closed</button><button class="tab">Rejected / False</button></div>
+          <div class="search-bar" style="width:200px;"><span class="search-icon">🔍</span><input placeholder="Search…"></div>
+        </div>
+        <table>
+          <thead><tr><th>Tip ID</th><th>Date</th><th>Location</th><th>Severity</th><th>Outcome</th><th>Officer</th><th>Reward Paid</th></tr></thead>
+          <tbody>
+            <tr><td class="td-id">#TIP-1042</td><td class="td-muted">04 Mar 2026</td><td class="td-sm">Sion Hospital Lane</td><td><span class="badge badge-high">High</span></td><td style="font-size:12.5px;color:var(--green);">✓ 2 arrests · 1.2kg seized</td><td class="td-muted">SI Mehta</td><td style="font-size:12.5px;color:var(--green);font-weight:600;">₹10,000</td></tr>
+            <tr><td class="td-id">#TIP-1039</td><td class="td-muted">01 Mar 2026</td><td class="td-sm">Bandra Station Road</td><td><span class="badge badge-med">Medium</span></td><td style="font-size:12.5px;color:var(--green);">✓ 1 arrest · vehicle seized</td><td class="td-muted">SI Patil</td><td style="font-size:12.5px;color:var(--green);font-weight:600;">₹15,000</td></tr>
+            <tr><td class="td-id">#TIP-1038</td><td class="td-muted">28 Feb 2026</td><td class="td-sm">Vikhroli Depot</td><td><span class="badge badge-low">Low</span></td><td style="font-size:12.5px;color:var(--text-3);">✗ False tip — no activity</td><td class="td-muted">SI Rane</td><td class="td-muted">—</td></tr>
+            <tr><td class="td-id">#TIP-1035</td><td class="td-muted">25 Feb 2026</td><td class="td-sm">Ghatkopar Bridge</td><td><span class="badge badge-med">Medium</span></td><td style="font-size:12.5px;color:var(--green);">✓ Supply chain disrupted</td><td class="td-muted">SI Kumar</td><td style="font-size:12.5px;color:var(--green);font-weight:600;">₹8,000</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ══ PAGE: OFFICERS ════════════════════════════════ -->
+    <div class="page" id="p-officers">
+      <div class="page-header"><div><div class="page-title">Officers</div><div class="page-desc">Manage anti-narcotics cell personnel</div></div><button class="btn btn-primary btn-sm" onclick="openModal('newOfficerModal')">+ Add Officer</button></div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;">
+        <div class="card"><div class="card-body" style="display:flex;align-items:center;gap:12px;">
+          <div style="width:42px;height:42px;border-radius:50%;background:#1e56d9;color:#fff;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;flex-shrink:0;">RK</div>
+          <div style="flex:1;"><div style="font-weight:700;font-size:13.5px;">SI Rajesh Kumar</div><div style="font-size:12px;color:var(--text-3);">Zone 4 · Kurla Division</div></div>
+          <span class="badge badge-low">On Duty</span>
+        </div><div style="padding:0 16px 12px;display:flex;gap:16px;font-size:12px;color:var(--text-3);">
+          <span>📨 12 tips</span><span>⚡ 5 ops</span>
+        </div></div>
+        <div class="card"><div class="card-body" style="display:flex;align-items:center;gap:12px;">
+          <div style="width:42px;height:42px;border-radius:50%;background:#0d9e6e;color:#fff;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;flex-shrink:0;">SM</div>
+          <div style="flex:1;"><div style="font-weight:700;font-size:13.5px;">SI Suresh Mehta</div><div style="font-size:12px;color:var(--text-3);">Zone 3 · Central Division</div></div>
+          <span class="badge badge-low">On Duty</span>
+        </div><div style="padding:0 16px 12px;display:flex;gap:16px;font-size:12px;color:var(--text-3);">
+          <span>📨 9 tips</span><span>⚡ 4 ops</span>
+        </div></div>
+        <div class="card"><div class="card-body" style="display:flex;align-items:center;gap:12px;">
+          <div style="width:42px;height:42px;border-radius:50%;background:#7c3aed;color:#fff;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;flex-shrink:0;">VP</div>
+          <div style="flex:1;"><div style="font-weight:700;font-size:13.5px;">SI Vijay Patil</div><div style="font-size:12px;color:var(--text-3);">Zone 2 · Western Division</div></div>
+          <span class="badge badge-med">Field</span>
+        </div><div style="padding:0 16px 12px;display:flex;gap:16px;font-size:12px;color:var(--text-3);">
+          <span>📨 7 tips</span><span>⚡ 3 ops</span>
+        </div></div>
+        <div class="card"><div class="card-body" style="display:flex;align-items:center;gap:12px;">
+          <div style="width:42px;height:42px;border-radius:50%;background:#b45309;color:#fff;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;flex-shrink:0;">AR</div>
+          <div style="flex:1;"><div style="font-weight:700;font-size:13.5px;">SI Amit Rane</div><div style="font-size:12px;color:var(--text-3);">Zone 1 · South Division</div></div>
+          <span class="badge" style="background:#f1f5f9;color:#94a3b8;">Off Duty</span>
+        </div><div style="padding:0 16px 12px;display:flex;gap:16px;font-size:12px;color:var(--text-3);">
+          <span>📨 6 tips</span><span>⚡ 2 ops</span>
+        </div></div>
+      </div>
+    </div>
+
+    <!-- ══ PAGE: SETTINGS ════════════════════════════════ -->
+    <div class="page" id="p-settings">
+      <div class="page-header"><div><div class="page-title">System Settings</div><div class="page-desc">Configure NarcoTips platform settings</div></div></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:18px;">
+        <div class="card">
+          <div class="card-header"><span class="card-title">WhatsApp Bot Settings</span></div>
+          <div class="card-body" style="display:flex;flex-direction:column;gap:14px;">
+            <div class="form-group"><label class="form-label">Helpline Number</label><input class="form-input" value="+91-XXXX-XXXXXX" readonly></div>
+            <div class="form-group"><label class="form-label">Bot Welcome Message</label><textarea class="form-textarea">🙏 Welcome to NarcoTips — Mumbai Police anonymous narcotics reporting line. Your identity is fully protected.</textarea></div>
+            <div class="form-group"><label class="form-label">Auto-Response Delay</label>
+              <select class="form-select"><option>Instant</option><option>30 seconds</option><option>1 minute</option></select>
+            </div>
+            <button class="btn btn-primary" onclick="showToast('Bot settings saved successfully')">Save Settings</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title">Reward Configuration</span></div>
+          <div class="card-body" style="display:flex;flex-direction:column;gap:14px;">
+            <div class="form-row">
+              <div class="form-group"><label class="form-label">Min. Reward (₹)</label><input class="form-input" value="5000" type="number"></div>
+              <div class="form-group"><label class="form-label">Max. Reward (₹)</label><input class="form-input" value="50000" type="number"></div>
+            </div>
+            <div class="form-group"><label class="form-label">Reward Trigger</label>
+              <select class="form-select"><option>After confirmed arrest</option><option>After seizure confirmed</option><option>After FIR filed</option></select>
+            </div>
+            <div class="form-group"><label class="form-label">Payment Method</label>
+              <select class="form-select"><option>Anonymous UPI Token</option><option>Demand Draft</option></select>
+            </div>
+            <button class="btn btn-primary" onclick="showToast('Reward settings saved')">Save Settings</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title">Anonymity & Privacy</span></div>
+          <div class="card-body" style="display:flex;flex-direction:column;gap:12px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:10px;background:var(--bg);border-radius:8px;">
+              <div><div style="font-size:13px;font-weight:600;">Mask reporter phone numbers</div><div style="font-size:11.5px;color:var(--text-3);">Replace with ANON# tokens in all views</div></div>
+              <div style="width:40px;height:22px;background:var(--green);border-radius:11px;position:relative;cursor:pointer;"><div style="position:absolute;width:16px;height:16px;background:#fff;border-radius:50%;top:3px;right:3px;"></div></div>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:10px;background:var(--bg);border-radius:8px;">
+              <div><div style="font-size:13px;font-weight:600;">Encrypt chat transcripts</div><div style="font-size:11.5px;color:var(--text-3);">AES-256 encryption at rest</div></div>
+              <div style="width:40px;height:22px;background:var(--green);border-radius:11px;position:relative;cursor:pointer;"><div style="position:absolute;width:16px;height:16px;background:#fff;border-radius:50%;top:3px;right:3px;"></div></div>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:10px;background:var(--bg);border-radius:8px;">
+              <div><div style="font-size:13px;font-weight:600;">Auto-purge after 90 days</div><div style="font-size:11.5px;color:var(--text-3);">Delete closed case data automatically</div></div>
+              <div style="width:40px;height:22px;background:#e2e8f4;border-radius:11px;position:relative;cursor:pointer;"><div style="position:absolute;width:16px;height:16px;background:#fff;border-radius:50%;top:3px;left:3px;"></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title">Notification Alerts</span></div>
+          <div class="card-body" style="display:flex;flex-direction:column;gap:12px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:10px;background:var(--bg);border-radius:8px;">
+              <div style="font-size:13px;font-weight:600;">New tip received</div>
+              <div style="width:40px;height:22px;background:var(--green);border-radius:11px;position:relative;cursor:pointer;"><div style="position:absolute;width:16px;height:16px;background:#fff;border-radius:50%;top:3px;right:3px;"></div></div>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:10px;background:var(--bg);border-radius:8px;">
+              <div style="font-size:13px;font-weight:600;">High severity tip alert</div>
+              <div style="width:40px;height:22px;background:var(--green);border-radius:11px;position:relative;cursor:pointer;"><div style="position:absolute;width:16px;height:16px;background:#fff;border-radius:50%;top:3px;right:3px;"></div></div>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:10px;background:var(--bg);border-radius:8px;">
+              <div style="font-size:13px;font-weight:600;">Reward disbursement reminder</div>
+              <div style="width:40px;height:22px;background:#e2e8f4;border-radius:11px;position:relative;cursor:pointer;"><div style="position:absolute;width:16px;height:16px;background:#fff;border-radius:50%;top:3px;left:3px;"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /page-content -->
+</div><!-- /main-area -->
+</div><!-- /app -->
+
+<!-- ══ MOBILE BOTTOM NAV ══ -->
+<nav class="mobile-nav" id="mobileNav">
+  <div class="mn-item active" id="mn-dashboard" onclick="nav('dashboard',this);setMobileActive('dashboard')">
+    <span class="mn-icon">📊</span>Dashboard
+  </div>
+  <div class="mn-item" id="mn-tips" onclick="nav('tips',this);setMobileActive('tips')">
+    <span class="mn-icon">📨</span>Tips
+    <span class="mn-badge">7</span>
+  </div>
+  <div class="mn-item" id="mn-verify" onclick="nav('verify',this);setMobileActive('verify')">
+    <span class="mn-icon">🔍</span>Verify
+    <span class="mn-badge" style="background:var(--amber);">3</span>
+  </div>
+  <div class="mn-item" id="mn-operations" onclick="nav('operations',this);setMobileActive('operations')">
+    <span class="mn-icon">⚡</span>Ops
+  </div>
+  <div class="mn-item" id="mn-more" onclick="toggleMobileMenu()">
+    <span class="mn-icon">⋯</span>More
+  </div>
+</nav>
+
+<!-- Mobile more menu -->
+<div id="mobileMoreMenu" style="display:none;position:fixed;bottom:60px;left:0;right:0;z-index:160;background:var(--white);border-top:1px solid var(--border);box-shadow:0 -4px 20px rgba(26,39,68,0.12);padding:12px 16px;border-radius:16px 16px 0 0;">
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;">
+    <div onclick="nav('heatmap',null);setMobileActive('heatmap');closeMobileMenu()" style="display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 6px;border-radius:10px;cursor:pointer;background:var(--bg);">
+      <span style="font-size:22px;">🗺️</span><span style="font-size:10px;font-weight:600;color:var(--text-2);">Heat Map</span>
+    </div>
+    <div onclick="nav('rewards',null);setMobileActive('rewards');closeMobileMenu()" style="display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 6px;border-radius:10px;cursor:pointer;background:var(--bg);">
+      <span style="font-size:22px;">🏆</span><span style="font-size:10px;font-weight:600;color:var(--text-2);">Rewards</span>
+    </div>
+    <div onclick="nav('citizens',null);setMobileActive('citizens');closeMobileMenu()" style="display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 6px;border-radius:10px;cursor:pointer;background:var(--bg);">
+      <span style="font-size:22px;">📱</span><span style="font-size:10px;font-weight:600;color:var(--text-2);">Citizens</span>
+    </div>
+    <div onclick="nav('closed',null);setMobileActive('closed');closeMobileMenu()" style="display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 6px;border-radius:10px;cursor:pointer;background:var(--bg);">
+      <span style="font-size:22px;">📁</span><span style="font-size:10px;font-weight:600;color:var(--text-2);">Closed</span>
+    </div>
+    <div onclick="nav('officers',null);setMobileActive('officers');closeMobileMenu()" style="display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 6px;border-radius:10px;cursor:pointer;background:var(--bg);">
+      <span style="font-size:22px;">👮</span><span style="font-size:10px;font-weight:600;color:var(--text-2);">Officers</span>
+    </div>
+    <div onclick="nav('settings',null);setMobileActive('settings');closeMobileMenu()" style="display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 6px;border-radius:10px;cursor:pointer;background:var(--bg);">
+      <span style="font-size:22px;">⚙️</span><span style="font-size:10px;font-weight:600;color:var(--text-2);">Settings</span>
+    </div>
+  </div>
+  <div style="text-align:center;margin-top:10px;cursor:pointer;color:var(--text-3);font-size:12px;" onclick="closeMobileMenu()">✕ Close</div>
+</div>
+<div id="moreOverlay" style="display:none;position:fixed;inset:0;z-index:155;" onclick="closeMobileMenu()"></div>
+
+<!-- ══ MODALS ══════════════════════════════════════════ -->
+
+<!-- Tip Detail Modal -->
+<div class="modal-bg" id="tipModal" onclick="bgClose(event,'tipModal')">
+  <div class="modal" style="width:640px;">
+    <div class="modal-head">
+      <div class="modal-title">Tip Detail — <span style="color:var(--primary);" id="modalTipId">#TIP-1047</span></div>
+      <button class="modal-close" onclick="closeModal('tipModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div style="margin-bottom:16px;">
+        <div class="dg-label" style="margin-bottom:8px;">Reporter Identity</div>
+        <div class="anon-shield">🔒 ANON#7829 — Identity Fully Protected · No officer can view real identity</div>
+      </div>
+      <div style="margin-bottom:16px;">
+        <div class="dg-label" style="margin-bottom:8px;">Tip Information</div>
+        <div class="detail-grid">
+          <div class="dg-item"><div class="dg-label">Date & Time</div><div class="dg-value">06 Mar 2026 · 10:14 AM</div></div>
+          <div class="dg-item"><div class="dg-label">Channel</div><div class="dg-value">WhatsApp Bot</div></div>
+          <div class="dg-item"><div class="dg-label">Location</div><div class="dg-value">Kurla Bus Stand, Gate 3</div></div>
+          <div class="dg-item"><div class="dg-label">Operating Hours</div><div class="dg-value">9:00 PM – 2:00 AM</div></div>
+          <div class="dg-item"><div class="dg-label">Suspect Vehicle</div><div class="dg-value">Red Honda Activa</div></div>
+          <div class="dg-item"><div class="dg-label">Persons</div><div class="dg-value">3–4 individuals</div></div>
+          <div class="dg-item"><div class="dg-label">Severity</div><div class="dg-value"><span class="badge badge-high">High</span></div></div>
+          <div class="dg-item"><div class="dg-label">Assigned Officer</div><div class="dg-value">SI Mehta · Kurla Div.</div></div>
+        </div>
+      </div>
+      <div style="margin-bottom:16px;">
+        <div class="dg-label" style="margin-bottom:6px;">Chat Transcript (Auto-Anonymised)</div>
+        <div style="background:#f8fafd;border:1px solid var(--border);border-radius:8px;padding:12px;font-family:'DM Mono',monospace;font-size:12px;color:var(--text-2);line-height:1.7;">
+          [10:11] ANON#7829 → Namaskar. Drug dealer near Kurla bus stand.<br>
+          [10:12] BOT → Identity protected. Describe location & timing.<br>
+          [10:14] ANON#7829 → Gate 3, near pan wala. 9pm–2am. Red Activa. 3–4 people.<br>
+          [10:14] BOT → Tip #TIP-1047 logged. Team verifies within 24 hrs.
+        </div>
+      </div>
+      <div>
+        <div class="dg-label" style="margin-bottom:6px;">Verification Notes</div>
+        <textarea class="form-textarea" style="width:100%;" placeholder="Add field verification findings…"></textarea>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-white" onclick="closeModal('tipModal')">Close</button>
+      <button class="btn btn-amber" onclick="showToast('Tip marked for verification');closeModal('tipModal')">⏳ Send to Verify</button>
+      <button class="btn btn-green" onclick="showToast('Operation initiated for TIP-1047');closeModal('tipModal')">⚡ Initiate Action</button>
+      <button class="btn btn-red" onclick="showToast('Tip rejected');closeModal('tipModal')">✕ Reject</button>
+    </div>
+  </div>
+</div>
+
+<!-- Assign Modal -->
+<div class="modal-bg" id="assignModal" onclick="bgClose(event,'assignModal')">
+  <div class="modal" style="width:440px;">
+    <div class="modal-head"><div class="modal-title">Assign Officer</div><button class="modal-close" onclick="closeModal('assignModal')">✕</button></div>
+    <div class="modal-body">
+      <div class="form-row full"><div class="form-group"><label class="form-label">Tip Reference</label><input class="form-input" value="#TIP-1046"></div></div>
+      <div class="form-row full"><div class="form-group"><label class="form-label">Select Officer</label>
+        <select class="form-select"><option>SI Rajesh Kumar — Zone 4</option><option>SI Suresh Mehta — Zone 3</option><option>SI Vijay Patil — Zone 2</option></select>
+      </div></div>
+      <div class="form-row full"><div class="form-group"><label class="form-label">Priority</label>
+        <select class="form-select"><option>High</option><option>Medium</option><option>Low</option></select>
+      </div></div>
+      <div class="form-row full"><div class="form-group"><label class="form-label">Briefing Notes</label><textarea class="form-textarea" placeholder="Instructions for the assigned officer…"></textarea></div></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-white" onclick="closeModal('assignModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="showToast('Officer assigned successfully');closeModal('assignModal')">Assign Officer</button>
+    </div>
+  </div>
+</div>
+
+<!-- Disburse Reward Modal -->
+<div class="modal-bg" id="disbModal" onclick="bgClose(event,'disbModal')">
+  <div class="modal" style="width:440px;">
+    <div class="modal-head"><div class="modal-title">Disburse Reward</div><button class="modal-close" onclick="closeModal('disbModal')">✕</button></div>
+    <div class="modal-body">
+      <div style="background:var(--green-bg);border:1px solid #a7f3d0;border-radius:8px;padding:12px 14px;margin-bottom:16px;font-size:13px;color:var(--green);">🔒 Reward will be sent to anonymous UPI token. Reporter identity remains hidden.</div>
+      <div class="form-row"><div class="form-group"><label class="form-label">Tip Reference</label><input class="form-input" value="#TIP-1047"></div><div class="form-group"><label class="form-label">Reporter Token</label><input class="form-input" value="ANON#7829" readonly></div></div>
+      <div class="form-row"><div class="form-group"><label class="form-label">Amount (₹)</label><input class="form-input" type="number" value="10000"></div><div class="form-group"><label class="form-label">Payment Method</label><select class="form-select"><option>Anonymous UPI Token</option><option>Demand Draft</option></select></div></div>
+      <div class="form-row full"><div class="form-group"><label class="form-label">Authorising Officer</label><input class="form-input" value="SI Rajesh Kumar"></div></div>
+      <div class="form-row full"><div class="form-group"><label class="form-label">Reason / Confirmation</label><textarea class="form-textarea" placeholder="Confirm action taken and basis for reward…"></textarea></div></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-white" onclick="closeModal('disbModal')">Cancel</button>
+      <button class="btn btn-green" onclick="showToast('Reward of ₹10,000 disbursed to ANON#7829');closeModal('disbModal')">🏆 Disburse Reward</button>
+    </div>
+  </div>
+</div>
+
+<!-- New Tip Modal -->
+<div class="modal-bg" id="newTipModal" onclick="bgClose(event,'newTipModal')">
+  <div class="modal" style="width:520px;">
+    <div class="modal-head"><div class="modal-title">Log Manual Tip</div><button class="modal-close" onclick="closeModal('newTipModal')">✕</button></div>
+    <div class="modal-body">
+      <div class="form-row"><div class="form-group"><label class="form-label">Date & Time</label><input class="form-input" type="datetime-local"></div><div class="form-group"><label class="form-label">Channel</label><select class="form-select"><option>WhatsApp</option><option>Phone Call</option><option>Walk-in</option><option>Email</option></select></div></div>
+      <div class="form-row full"><div class="form-group"><label class="form-label">Location</label><input class="form-input" placeholder="Specific location, landmark…"></div></div>
+      <div class="form-row"><div class="form-group"><label class="form-label">Severity</label><select class="form-select"><option>High</option><option>Medium</option><option>Low</option></select></div><div class="form-group"><label class="form-label">Category</label><select class="form-select"><option>Drug Supply</option><option>Drug Peddling</option><option>Manufacturing</option><option>Transportation</option></select></div></div>
+      <div class="form-row full"><div class="form-group"><label class="form-label">Tip Details</label><textarea class="form-textarea" style="min-height:100px;" placeholder="Describe the narcotics activity — location details, timing, suspects, vehicles…"></textarea></div></div>
+      <div class="form-row full"><div class="form-group"><label class="form-label">Assign To Officer</label><select class="form-select"><option>Unassigned</option><option>SI Rajesh Kumar</option><option>SI Suresh Mehta</option><option>SI Vijay Patil</option></select></div></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-white" onclick="closeModal('newTipModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="addTip()">+ Log Tip</button>
+    </div>
+  </div>
+</div>
+
+<!-- New Op Modal -->
+<div class="modal-bg" id="newOpModal" onclick="bgClose(event,'newOpModal')">
+  <div class="modal" style="width:440px;">
+    <div class="modal-head"><div class="modal-title">New Operation</div><button class="modal-close" onclick="closeModal('newOpModal')">✕</button></div>
+    <div class="modal-body">
+      <div class="form-row full"><div class="form-group"><label class="form-label">Operation Name</label><input class="form-input" placeholder="e.g. Operation Falcon"></div></div>
+      <div class="form-row full"><div class="form-group"><label class="form-label">Based on Tip</label><input class="form-input" placeholder="#TIP-XXXX"></div></div>
+      <div class="form-row"><div class="form-group"><label class="form-label">Date</label><input class="form-input" type="date"></div><div class="form-group"><label class="form-label">Time</label><input class="form-input" type="time"></div></div>
+      <div class="form-row full"><div class="form-group"><label class="form-label">Assigned Officers</label><select class="form-select" multiple style="height:90px;"><option>SI Rajesh Kumar</option><option>SI Suresh Mehta</option><option>SI Vijay Patil</option><option>SI Amit Rane</option></select></div></div>
+      <div class="form-row full"><div class="form-group"><label class="form-label">Briefing</label><textarea class="form-textarea" placeholder="Operation objectives and instructions…"></textarea></div></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-white" onclick="closeModal('newOpModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="showToast('Operation created successfully');closeModal('newOpModal')">Create Operation</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Officer Modal -->
+<div class="modal-bg" id="newOfficerModal" onclick="bgClose(event,'newOfficerModal')">
+  <div class="modal" style="width:420px;">
+    <div class="modal-head"><div class="modal-title">Add Officer</div><button class="modal-close" onclick="closeModal('newOfficerModal')">✕</button></div>
+    <div class="modal-body">
+      <div class="form-row"><div class="form-group"><label class="form-label">First Name</label><input class="form-input" placeholder="Rajesh"></div><div class="form-group"><label class="form-label">Last Name</label><input class="form-input" placeholder="Kumar"></div></div>
+      <div class="form-row"><div class="form-group"><label class="form-label">Badge / ID No.</label><input class="form-input" placeholder="MH-1234"></div><div class="form-group"><label class="form-label">Rank</label><select class="form-select"><option>SI</option><option>ASI</option><option>HC</option><option>Inspector</option></select></div></div>
+      <div class="form-row full"><div class="form-group"><label class="form-label">Assigned Zone</label><select class="form-select"><option>Zone 1 – South</option><option>Zone 2 – Western</option><option>Zone 3 – Central</option><option>Zone 4 – Eastern</option></select></div></div>
+      <div class="form-row full"><div class="form-group"><label class="form-label">Contact (Internal)</label><input class="form-input" placeholder="Internal extension or encrypted contact"></div></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-white" onclick="closeModal('newOfficerModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="showToast('Officer added successfully');closeModal('newOfficerModal')">Add Officer</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ NOTIFICATION PANEL ══ -->
+<div class="notif-panel" id="notifPanel">
+  <div class="notif-head">
+    <div class="notif-title">Notifications</div>
+    <div class="notif-clear" onclick="clearNotifs()">Clear all</div>
+  </div>
+  <div id="notifList">
+    <div class="notif-item" onclick="nav('tips',document.querySelector('.sb-item:nth-child(3)'));toggleNotif()">
+      <div style="display:flex;align-items:flex-start;gap:8px;">
+        <div class="ni-dot" style="background:var(--red);margin-top:4px;"></div>
+        <div><div class="ni-title">New HIGH severity tip</div><div class="ni-desc">#TIP-1047 · Kurla Bus Stand</div><div class="ni-time">2 mins ago</div></div>
+      </div>
+    </div>
+    <div class="notif-item" onclick="nav('verify',document.querySelector('.sb-item:nth-child(4)'));toggleNotif()">
+      <div style="display:flex;align-items:flex-start;gap:8px;">
+        <div class="ni-dot" style="background:var(--amber);margin-top:4px;"></div>
+        <div><div class="ni-title">Verification due</div><div class="ni-desc">#TIP-1040 awaiting notes</div><div class="ni-time">45 mins ago</div></div>
+      </div>
+    </div>
+    <div class="notif-item">
+      <div style="display:flex;align-items:flex-start;gap:8px;">
+        <div class="ni-dot" style="background:var(--green);margin-top:4px;"></div>
+        <div><div class="ni-title">Reward disbursed</div><div class="ni-desc">ANON#4421 · ₹10,000 sent</div><div class="ni-time">2 hrs ago</div></div>
+      </div>
+    </div>
+    <div class="notif-item">
+      <div style="display:flex;align-items:flex-start;gap:8px;">
+        <div class="ni-dot" style="background:var(--primary);margin-top:4px;"></div>
+        <div><div class="ni-title">Operation Sunrise closed</div><div class="ni-desc">2 arrests, 1.2kg seized</div><div class="ni-time">Yesterday</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ── TIPS DATA ───────────────────────────────
+const tipsData = [
+  {id:'TIP-1047',anon:'ANON#7829',date:'06 Mar 10:14',loc:'Kurla Market, Gate 3',zone:'Central',cat:'Drug Peddling',sev:'high',status:'verify',officer:'SI Mehta'},
+  {id:'TIP-1046',anon:'ANON#5514',date:'06 Mar 09:42',loc:'Dharavi Sector 5',zone:'Eastern',cat:'Drug Supply',sev:'high',status:'new',officer:'Unassigned'},
+  {id:'TIP-1045',anon:'ANON#2238',date:'05 Mar 22:17',loc:'Andheri Station Rd',zone:'Western',cat:'Drug Peddling',sev:'med',status:'action',officer:'SI Patil'},
+  {id:'TIP-1044',anon:'ANON#8801',date:'05 Mar 19:05',loc:'Grant Road Flyover',zone:'South',cat:'Transportation',sev:'med',status:'action',officer:'SI Kumar'},
+  {id:'TIP-1043',anon:'ANON#3315',date:'05 Mar 14:30',loc:'Bandra BKC Road',zone:'Western',cat:'Drug Supply',sev:'low',status:'closed',officer:'SI Rane'},
+  {id:'TIP-1042',anon:'ANON#4421',date:'04 Mar 11:20',loc:'Sion Hospital Lane',zone:'Eastern',cat:'Manufacturing',sev:'high',status:'closed',officer:'SI Mehta'},
+  {id:'TIP-1041',anon:'ANON#6672',date:'03 Mar 09:00',loc:'Mulund Check Post',zone:'Northern',cat:'Transportation',sev:'high',status:'new',officer:'Unassigned'},
+  {id:'TIP-1040',anon:'ANON#3302',date:'02 Mar 17:45',loc:'Sion Hospital Lane 4',zone:'Eastern',cat:'Drug Supply',sev:'med',status:'verify',officer:'SI Kumar'},
+];
+let filteredTips = [...tipsData];
+
+function renderTips(data) {
+  const tbody = document.getElementById('tipsTbody');
+  const sevMap = {high:'badge-high',med:'badge-med',low:'badge-low'};
+  const sevLabel = {high:'High',med:'Medium',low:'Low'};
+  const stMap = {new:'st-new',verify:'st-verify',action:'st-action',closed:'st-closed'};
+  const stLabel = {new:'New',verify:'Verifying',action:'Actioned',closed:'Closed'};
+  if(!data.length){tbody.innerHTML=`<tr><td colspan="9"><div class="empty-state"><div class="es-icon">📭</div><div class="es-text">No tips found</div></div></td></tr>`;return;}
+  tbody.innerHTML = data.map(t=>`
+    <tr>
+      <td class="td-id">#${t.id}</td>
+      <td class="tips-hide-mobile"><div class="anon-shield" style="font-size:11px;padding:3px 8px;">🔒 ${t.anon}</div></td>
+      <td class="td-muted">${t.date}</td>
+      <td><div class="td-sm">${t.loc}</div><div class="td-muted">${t.zone} Zone</div></td>
+      <td class="td-sm tips-hide-mobile">${t.cat}</td>
+      <td><span class="badge ${sevMap[t.sev]}">${sevLabel[t.sev]}</span></td>
+      <td><span class="status ${stMap[t.status]}"><span class="status-dot"></span>${stLabel[t.status]}</span></td>
+      <td class="td-muted tips-hide-mobile">${t.officer}</td>
+      <td><button class="btn btn-primary btn-sm" onclick="openTipModal('${t.id}')">View</button></td>
+    </tr>`).join('');
+}
+
+function filterTips(f,el){
+  document.querySelectorAll('#tipTabs .tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  filteredTips = f==='all'?[...tipsData]:tipsData.filter(t=>t.status===f);
+  renderTips(filteredTips);
+}
+function searchTips(q){
+  const s=q.toLowerCase();
+  renderTips(filteredTips.filter(t=>t.id.toLowerCase().includes(s)||t.loc.toLowerCase().includes(s)||t.cat.toLowerCase().includes(s)));
+}
+renderTips(tipsData);
+
+// ── NAVIGATION ──────────────────────────────
+function nav(page, el){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('p-'+page).classList.add('active');
+  document.querySelectorAll('.sb-item').forEach(i=>i.classList.remove('active'));
+  if(el) el.classList.add('active');
+  const names={dashboard:'Dashboard',tips:'Incoming Tips',verify:'Verification Queue',operations:'Active Operations',heatmap:'Heat Map',rewards:'Rewards Programme',citizens:'Citizen Portal',closed:'Closed Cases',officers:'Officers',settings:'Settings'};
+  document.getElementById('tbPage').textContent = names[page]||page;
+  document.getElementById('tbBread').textContent = 'Home /';
+}
+
+// ── MODALS ───────────────────────────────────
+function openModal(id){document.getElementById(id).classList.add('open');}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+function bgClose(e,id){if(e.target===document.getElementById(id))closeModal(id);}
+function openTipModal(id){
+  document.getElementById('modalTipId').textContent='#'+id;
+  openModal('tipModal');
+}
+
+// ── NOTIFICATIONS ───────────────────────────
+function toggleNotif(){
+  document.getElementById('notifPanel').classList.toggle('open');
+}
+function clearNotifs(){
+  document.getElementById('notifList').innerHTML='<div style="padding:20px;text-align:center;color:var(--text-3);font-size:13px;">No new notifications</div>';
+  document.getElementById('bellBadge').style.display='none';
+  document.getElementById('notifPanel').classList.remove('open');
+}
+document.addEventListener('click',function(e){
+  const np=document.getElementById('notifPanel');
+  if(!np.contains(e.target)&&!e.target.closest('.tb-bell'))np.classList.remove('open');
+});
+
+// ── TOAST ────────────────────────────────────
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),3000);
+}
+
+// ── VERIFY ACTIONS ───────────────────────────
+function verifyAction(id, action){
+  const card=document.getElementById('vCard-'+id);
+  if(action==='approved'){showToast('Tip #TIP-'+id+' approved — operation initiated');if(card)card.style.opacity='.5';}
+  else if(action==='rejected'){showToast('Tip #TIP-'+id+' rejected');if(card)card.remove();}
+  else{showToast('Request sent to reporter for more info');}
+}
+function saveVerNote(id){
+  const n=document.getElementById('vnote-'+id).value;
+  if(n.trim()) showToast('Verification notes saved for #TIP-'+id);
+  else showToast('Please add notes before saving');
+}
+
+// ── TIP TRACKER ──────────────────────────────
+function trackTip(){
+  const v=document.getElementById('trackInput').value.trim().toUpperCase();
+  const r=document.getElementById('trackResult');
+  if(v.includes('1047')||v==='TIP-1047'||v==='#TIP-1047'){r.style.display='block';showToast('Tip status loaded');}
+  else if(v){showToast('Tip ID not found. Please check and try again.');r.style.display='none';}
+  else{showToast('Please enter a tip reference ID');}
+}
+
+// ── WHATSAPP BOT SIMULATION ──────────────────
+let waStep=0;
+const waFlow=[
+  {q:'1',replies:['📍 Please share the <b>location</b> of the activity (area, landmark…)'],next:'loc'},
+  {q:'2',replies:['🔍 Enter your <b>tip reference ID</b> (e.g. TIP-1047) to check status.'],next:'track'},
+  {q:'3',replies:['🏆 <b>Reward Programme:</b><br>• Confirmed arrest → ₹10,000–₹50,000<br>• Seizure tip → ₹5,000–₹15,000<br>Paid anonymously via UPI. Your identity is never disclosed.'],next:'done'},
+  {q:'loc',replies:['🕐 What <b>time / days</b> does this happen?'],next:'time'},
+  {q:'time',replies:['📝 Any other details? (suspect description, vehicle, number of people)'],next:'detail'},
+  {q:'detail',replies:['✅ <b>Your tip has been received!</b><br><br>🆔 Reference: <b>#TIP-'+Math.floor(1048+Math.random()*10)+'</b><br>🔒 Your identity is 100% anonymous<br>🏆 Eligible reward: <b>₹5,000 – ₹10,000</b><br><br>We will update you here once verified.'],next:'done'},
+];
+function waSend(val){
+  addWaMsg(val,'out');
+  const flow=waFlow.find(f=>f.q===(waStep===0?val:'loc'===val?'loc':'time'===val?'time':'detail'));
+  let replies=[],next='done';
+  if(waStep===0){
+    if(val==='1'){replies=['📍 Please share the <b>location</b> of the activity (area, landmark…)'];waStep=1;}
+    else if(val==='2'){replies=['🔍 Enter your tip reference ID (e.g. TIP-1047) to check status.'];waStep=99;}
+    else if(val==='3'){replies=['🏆 <b>Reward Programme:</b><br>• Confirmed arrest → ₹10,000–₹50,000<br>• Seizure tip → ₹5,000–₹15,000<br><br>Paid anonymously via UPI. Identity never disclosed.'];waStep=99;}
+  }
+  if(replies.length) setTimeout(()=>{replies.forEach(r=>addWaMsg(r,'in'));},600);
+}
+function waSendInput(){
+  const inp=document.getElementById('waInput');
+  const val=inp.value.trim(); if(!val) return;
+  inp.value='';
+  addWaMsg(val,'out');
+  let reply='';
+  if(waStep===1){reply='🕐 What <b>time / days</b> does this activity happen?';waStep=2;}
+  else if(waStep===2){reply='📝 Any other details? (suspect, vehicle, count)';waStep=3;}
+  else if(waStep===3){const id='TIP-'+(1048+Math.floor(Math.random()*10));reply=`✅ <b>Tip received!</b><br>🆔 Reference: <b>#${id}</b><br>🔒 Identity 100% anonymous<br>🏆 Eligible reward: <b>₹5,000–₹10,000</b>`;waStep=0;}
+  else{reply='Please choose an option above to start.';waStep=0;}
+  if(reply) setTimeout(()=>addWaMsg(reply,'in'),600);
+}
+function addWaMsg(text,dir){
+  const chat=document.getElementById('waChat');
+  const d=document.createElement('div');
+  d.className='wa-msg '+dir;
+  d.innerHTML=text+'<div class="wa-time">'+new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})+(dir==='out'?' ✓✓':'')+'</div>';
+  chat.appendChild(d);
+  chat.scrollTop=chat.scrollHeight;
+}
+
+// ── ADD TIP ──────────────────────────────────
+function addTip(){
+  const newId='TIP-'+(1048+tipsData.length);
+  tipsData.unshift({id:newId,anon:'ANON#'+Math.floor(1000+Math.random()*9000),date:'06 Mar '+new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}),loc:'Manual Entry',zone:'Central',cat:'Drug Peddling',sev:'med',status:'new',officer:'Unassigned'});
+  filteredTips=[...tipsData];
+  renderTips(filteredTips);
+  closeModal('newTipModal');
+  showToast('Tip '+newId+' logged successfully');
+  document.getElementById('tipsBadge').textContent=parseInt(document.getElementById('tipsBadge').textContent)+1;
+}
+
+// ── MOBILE SIDEBAR ───────────────────────────
+function toggleSidebar(){
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('sbOverlay').classList.toggle('open');
+}
+function closeSidebar(){
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('sbOverlay').classList.remove('open');
+}
+
+// ── MOBILE BOTTOM NAV ────────────────────────
+function setMobileActive(page){
+  document.querySelectorAll('.mn-item').forEach(i=>i.classList.remove('active'));
+  const el=document.getElementById('mn-'+page);
+  if(el) el.classList.add('active');
+  else document.getElementById('mn-more').classList.add('active');
+  closeSidebar();
+}
+
+function toggleMobileMenu(){
+  const m=document.getElementById('mobileMoreMenu');
+  const o=document.getElementById('moreOverlay');
+  const open=m.style.display!=='none'&&m.style.display!=='';
+  m.style.display=open?'none':'block';
+  o.style.display=open?'none':'block';
+}
+function closeMobileMenu(){
+  document.getElementById('mobileMoreMenu').style.display='none';
+  document.getElementById('moreOverlay').style.display='none';
+}
+
+// Patch nav to also close sidebar on mobile
+const _origNav=nav;
+window.nav=function(page,el){
+  _origNav(page,el);
+  closeSidebar();
+  closeMobileMenu();
+};
+</script>
+</body>
+</html>
